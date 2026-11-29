@@ -1373,7 +1373,12 @@
     var wrap = el('div', { class: 'aclock', 'aria-hidden': 'true' }), svg = '', i, a;
     for (i = 0; i < 60; i++) svg += '<line class="tick' + (i % 5 ? '' : ' major') + '" x1="100" y1="' + (i % 5 ? 9 : 6) + '" x2="100" y2="' + (i % 5 ? 13 : 16) + '" transform="rotate(' + (i * 6) + ' 100 100)"/>';
     for (i = 1; i <= 12; i++) { a = i * Math.PI / 6; svg += '<text x="' + (100 + 73 * Math.sin(a)).toFixed(1) + '" y="' + (100 - 73 * Math.cos(a)).toFixed(1) + '">' + i + '</text>'; }
-    wrap.innerHTML = '<svg viewBox="0 0 200 200"><circle class="face" cx="100" cy="100" r="97"/><circle class="rim" cx="100" cy="100" r="91"/>' + svg +
+    /* The outline is the hallway's brass, as on the brass clock: shaded corner to corner (ac-pr), a second shading across its
+       thickness that rounds it (ac-prd), and a hair line on either edge. ac-lg turns the logo on the face one deep gold. */
+    wrap.innerHTML = '<svg viewBox="0 0 200 200"><defs><linearGradient id="ac-pr" x1="0" y1="0" x2="1" y2="1"><stop class="pr-hi" offset=".08"/><stop class="pr-mid" offset=".5"/><stop class="pr-lo" offset=".94"/></linearGradient>' +
+      '<radialGradient id="ac-prd" gradientUnits="userSpaceOnUse" cx="100" cy="100" r="99.5"><stop offset=".95" stop-color="#2a1c04" stop-opacity=".45"/><stop offset=".965" stop-color="#fff6d6" stop-opacity=".6"/><stop offset=".986" stop-color="#fff6d6" stop-opacity="0"/><stop offset="1" stop-color="#2a1c04" stop-opacity=".5"/></radialGradient>' +
+      '<filter id="ac-lg" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feColorMatrix type="matrix" values="0 0 0 0 .541  0 0 0 0 .412  0 0 0 0 .125  0 0 0 1 0"/></filter></defs>' +
+      '<circle class="face" cx="100" cy="100" r="97"/><circle class="pround" cx="100" cy="100" r="97" fill="none" stroke="url(#ac-prd)" stroke-width="5"/><circle class="pedge" cx="100" cy="100" r="99.5"/><circle class="pedge" cx="100" cy="100" r="94.5"/><circle class="rim" cx="100" cy="100" r="91"/>' + svg +
       '<rect class="digbox" x="60" y="128" width="80" height="25" rx="8"/>' +
       /* Over the digital time a hand is drawn as an outline only, so the time can be read through it: the solid hands leave out the
          readout's box (mask), and inside the box the same hands are drawn hollow, with the time on top of them. */
@@ -1390,6 +1395,7 @@
       var svgEl = wrap.querySelector('svg'), lg = document.createElementNS('http://www.w3.org/2000/svg', 'image');
       lg.setAttribute('class', 'dial-logo'); lg.setAttribute('x', '61'); lg.setAttribute('y', '45'); lg.setAttribute('width', '78'); lg.setAttribute('height', '36');
       lg.setAttribute('preserveAspectRatio', 'xMidYMid meet'); lg.setAttribute('href', cfg.wallLogo);
+      if (!look) lg.setAttribute('filter', 'url(#ac-lg)'); /* the plain clock: the logo in deep gold (#8a6920) */
       lg.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', cfg.wallLogo);
       svgEl.insertBefore(lg, svgEl.querySelector('.digbox'));
     }

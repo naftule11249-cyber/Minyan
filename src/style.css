@@ -1066,7 +1066,9 @@ html.lobby, html.lobby body { height: 100%; overflow: hidden; }
 #app.display .aclock{ display: none; }
 #app.display .wall .aclock{ display: grid; justify-items: center; align-content: center; gap: .2rem; }
 #app.display .aclock svg { width: min(100%, calc(62vh * var(--lobby-scale, 1)), 44rem); height: auto; filter: drop-shadow(0 10px 22px rgba(0,0,0,.22)); }
-#app.display .aclock .face{ fill: var(--dial, var(--panel)); stroke: var(--gold); stroke-width: 5; }
+#app.display .aclock .face{ fill: var(--dial, var(--panel)); stroke: url(#ac-pr); stroke-width: 5; } /* the outline: the hallway's brass, the brass clock's own three golds */
+#app.display .aclock .pr-hi{ stop-color: #f7ebc4; } #app.display .aclock .pr-mid{ stop-color: #b8954b; } #app.display .aclock .pr-lo{ stop-color: #73581f; }
+#app.display .aclock .pedge{ fill: none; stroke: rgba(58, 42, 12, .45); stroke-width: .4; }
 #app.display .aclock .rim{ fill: none; stroke: var(--line); stroke-width: 1; }
 #app.display .aclock .tick{ stroke: var(--muted); stroke-width: 1.5; }
 #app.display .aclock .tick.major{ stroke: var(--ink); stroke-width: 3; }
@@ -1079,7 +1081,7 @@ html.lobby, html.lobby body { height: 100%; overflow: hidden; }
 #app.display .aclock .ol .hour.in{ stroke-width: 3.6; }
 #app.display .aclock .ol .minute.in{ stroke-width: 2.2; }
 #app.display .aclock .ol .second{ opacity: .45; }
-#app.display .aclock .cap{ fill: var(--gold); stroke: var(--ink); stroke-width: 1.5; }
+#app.display .aclock .cap{ fill: #b8954b; stroke: var(--ink); stroke-width: 1.5; }
 #app.display .aclock .dial-logo { opacity: .92; }
 #app.display .aclock .digbox { fill: var(--panel-2); stroke: var(--line); stroke-width: 1; }
 #app.display .aclock .dig { fill: var(--ink); font-family: var(--font-ui); font-size: 15px; font-weight: 700; letter-spacing: .5px; text-anchor: middle; dominant-baseline: middle; direction: ltr; }
