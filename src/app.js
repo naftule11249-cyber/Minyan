@@ -1308,17 +1308,18 @@
     }
   }
   /* Which clock the hallway screen wears (Hallway screen → The clock): null for the plain flat one, or the brass wall clock with its
-     hands (dark | brass) and numbers (dark | gold). ?clock=brass or ?clock=plain in the address, with &hands= and &nums=, tries
+     hands (dark | brass), numbers (dark | gold) and frame (rim | lip | fine). ?clock=brass or ?clock=plain in the address, with &hands=, &nums= and &frame=, tries
      another one on that screen only, without saving anything. */
   function clockLook() {
-    var s = location.search, m = /[?&]clock=(brass|plain)(?:&|$)/.exec(s), h = /[?&]hands=(dark|brass)(?:&|$)/.exec(s), n = /[?&]nums=(dark|gold)(?:&|$)/.exec(s);
+    var s = location.search, m = /[?&]clock=(brass|plain)(?:&|$)/.exec(s), h = /[?&]hands=(dark|brass)(?:&|$)/.exec(s), n = /[?&]nums=(dark|gold)(?:&|$)/.exec(s), f = /[?&]frame=(rim|lip|fine)(?:&|$)/.exec(s);
     if ((m ? m[1] : cfg.wallClock) !== 'brass') return null;
-    return { hands: h ? h[1] : cfg.wallClockHands === 'brass' ? 'brass' : 'dark', nums: n ? n[1] : cfg.wallClockNums === 'gold' ? 'gold' : 'dark' };
+    return { hands: h ? h[1] : cfg.wallClockHands === 'brass' ? 'brass' : 'dark', nums: n ? n[1] : cfg.wallClockNums === 'gold' ? 'gold' : 'dark', frame: f ? f[1] : /^(lip|fine)$/.test(cfg.wallClockFrame) ? cfg.wallClockFrame : 'rim' };
   }
   /* the brass wall clock's drawing: the same parts and class names as the plain clock's, so the hands, the readout and the logo are
      worked exactly as they are there */
-  function brassClockSvg() {
-    var ticks = '', nums = '', brush = '', i, a, k;
+  function brassClockSvg(frame) {
+    var ticks = '', nums = '', brush = '', i, a, k, lip = frame === 'lip', fine = frame === 'fine',
+      hw = fine ? 3.51 : lip ? 3.57 : 3.65, mw = fine ? 2.53 : lip ? 2.57 : 2.62; /* half the width of the hour and the minute hand */
     function rimPt(deg) { var r = deg * Math.PI / 180; return (100 + 95.4 * Math.sin(r)).toFixed(2) + ',' + (100 - 95.4 * Math.cos(r)).toFixed(2); }
     function stop(off, col, op) { return '<stop offset="' + off + '" stop-color="' + col + '" stop-opacity="' + op + '"/>'; }
     /* the brushed metal of the face: thin wedges from the middle, lighter along one line and a little darker across it, the way a
@@ -1329,28 +1330,34 @@
     }
     for (i = 0; i < 60; i++) ticks += '<line class="tick' + (i % 5 ? '' : ' major') + '" x1="100" y1="' + (i % 5 ? 9 : 6) + '" x2="100" y2="' + (i % 5 ? 13 : 16) + '" transform="rotate(' + (i * 6) + ' 100 100)"/>';
     for (i = 1; i <= 12; i++) { a = i * Math.PI / 6; nums += '<text x="' + (100 + 73 * Math.sin(a)).toFixed(1) + '" y="' + (100 - 73 * Math.cos(a)).toFixed(1) + '">' + i + '</text>'; }
-    /* The clock is drawn as a thing hanging on the wall, lit from the top left. From the outside in: a rounded frame of brass (a ring
-       shaded corner to corner, with a second shading across its thickness that rounds it), a slope down to the dial lit the other
-       way, a thin lip, the dial sunk inside (the frame's shadow lies on its top left edge), then the marks, numbers and hands, and
-       last the glass. The picture is drawn larger than the dial (viewBox) so the frame stands outside the old face; the numbers,
+    /* The clock is drawn as a thing hanging on the wall, lit from the top left. Three frames. The rim: from the outside in, a rounded
+       frame of brass (a ring shaded corner to corner, with a second shading across its thickness that rounds it), a slope down to
+       the dial lit the other way, and a thin lip. The lip: no frame of its own, the face is a dish of spun brass - a thin bright
+       lip at the very edge and the dish's short wall inside it, in shadow at the top left and lit at the bottom right. Fine: the same dish with
+       the thinnest lip and wall, at the plain clock's own scale. Inside any of them, the dial sunk in (the frame's shadow lies on its top left edge), then the marks, numbers and hands, and last the
+       glass. The picture is drawn larger than the dial (viewBox) so the frame stands outside the old face; the numbers,
        hands and readout are set larger in the stylesheet to stay the size they were on the TV. The plain clock (analogClock's own drawing) has none of this. */
-    return '<svg viewBox="-4 -4 208 208"><defs>' +
+    return '<svg viewBox="' + (fine ? '0 0 200 200' : lip ? '-1.6 -1.6 203.2 203.2' : '-4 -4 208 208') + '"><defs>' +
       '<linearGradient id="ac-bz" x1="0" y1="0" x2="1" y2="1"><stop class="bz-hi" offset="0"/><stop class="bz-mid" offset=".34"/><stop class="bz-lo" offset=".7"/><stop class="bz-mid" offset="1"/></linearGradient>' +
       '<linearGradient id="ac-bz2" x1="0" y1="0" x2="1" y2="1"><stop class="bz-lo" offset="0"/><stop class="bz-mid" offset=".45"/><stop class="bz-hi" offset="1"/></linearGradient>' +
+      '<linearGradient id="ac-wl" x1="0" y1="0" x2="1" y2="1"><stop class="wl-a" offset=".12"/><stop class="wl-b" offset=".5"/><stop class="wl-c" offset=".9"/></linearGradient>' +
       '<radialGradient id="ac-rd" gradientUnits="userSpaceOnUse" cx="100" cy="100" r="103">' + stop('.961', '#2a1c04', '.45') + stop('.974', '#fff6d6', '.6') + stop('.989', '#fff6d6', '0') + stop('1', '#2a1c04', '.5') + '</radialGradient>' +
       '<radialGradient id="ac-dial" cx=".5" cy=".5" r=".5"><stop class="dl-in" offset="0"/><stop class="dl-out" offset="1"/></radialGradient>' +
       '<radialGradient id="ac-well" cx=".53" cy=".54" r=".53">' + stop('0', '#2a1c04', '0') + stop('.8', '#2a1c04', '0') + stop('.93', '#2a1c04', '.17') + stop('1', '#2a1c04', '.46') + '</radialGradient>' +
+      '<radialGradient id="ac-glow" cx=".47" cy=".46" r=".53">' + stop('0', '#fff6d6', '0') + stop('.84', '#fff6d6', '0') + stop('.95', '#fff6d6', '.12') + stop('1', '#fff6d6', '.36') + '</radialGradient>' +
       '<linearGradient id="ac-glass" x1="0" y1="0" x2=".75" y2=".9">' + stop('0', '#ffffff', '.17') + stop('.34', '#ffffff', '.04') + stop('.6', '#ffffff', '0') + '</linearGradient>' +
       '<linearGradient id="ac-num" x1="0" y1="0" x2="0" y2="1"><stop class="nm-a" offset="0"/><stop class="nm-b" offset=".5"/><stop class="nm-c" offset="1"/></linearGradient>' +
       '<radialGradient id="ac-cap" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fbe9b0"/><stop offset=".45" stop-color="#c79f47"/><stop offset="1" stop-color="#6a4e14"/></radialGradient>' +
       /* the shading across a hand or a mark: set out in its own space, so it turns with it */
-      '<linearGradient id="ac-hh" gradientUnits="userSpaceOnUse" x1="96.35" y1="0" x2="103.65" y2="0"><stop class="hd-a" offset="0"/><stop class="hd-b" offset=".26"/><stop class="hd-c" offset=".46"/><stop class="hd-b" offset=".72"/><stop class="hd-a" offset="1"/></linearGradient>' +
-      '<linearGradient id="ac-mh" gradientUnits="userSpaceOnUse" x1="97.38" y1="0" x2="102.62" y2="0"><stop class="hd-a" offset="0"/><stop class="hd-b" offset=".26"/><stop class="hd-c" offset=".46"/><stop class="hd-b" offset=".72"/><stop class="hd-a" offset="1"/></linearGradient>' +
+      '<linearGradient id="ac-hh" gradientUnits="userSpaceOnUse" x1="' + (100 - hw) + '" y1="0" x2="' + (100 + hw) + '" y2="0"><stop class="hd-a" offset="0"/><stop class="hd-b" offset=".26"/><stop class="hd-c" offset=".46"/><stop class="hd-b" offset=".72"/><stop class="hd-a" offset="1"/></linearGradient>' +
+      '<linearGradient id="ac-mh" gradientUnits="userSpaceOnUse" x1="' + (100 - mw) + '" y1="0" x2="' + (100 + mw) + '" y2="0"><stop class="hd-a" offset="0"/><stop class="hd-b" offset=".26"/><stop class="hd-c" offset=".46"/><stop class="hd-b" offset=".72"/><stop class="hd-a" offset="1"/></linearGradient>' +
       '<linearGradient id="ac-tk" gradientUnits="userSpaceOnUse" x1="98.3" y1="0" x2="101.7" y2="0"><stop class="hd-a" offset="0"/><stop class="hd-b" offset=".45"/><stop class="hd-a" offset="1"/></linearGradient></defs>' +
-      '<circle class="bezel" cx="100" cy="100" r="103" fill="url(#ac-bz)"/><circle class="round" cx="100" cy="100" r="101" fill="none" stroke="url(#ac-rd)" stroke-width="4"/>' +
-      '<circle class="bezel" cx="100" cy="100" r="99" fill="url(#ac-bz2)"/><circle class="bezel" cx="100" cy="100" r="96.6" fill="url(#ac-bz)"/>' +
+      (fine ? '<circle class="bezel" cx="100" cy="100" r="98.2" fill="url(#ac-bz)"/><circle class="wall" cx="100" cy="100" r="96.9" fill="url(#ac-wl)"/>'
+        : lip ? '<circle class="bezel" cx="100" cy="100" r="100.9" fill="url(#ac-bz)"/><circle class="wall" cx="100" cy="100" r="98.9" fill="url(#ac-wl)"/>'
+        : '<circle class="bezel" cx="100" cy="100" r="103" fill="url(#ac-bz)"/><circle class="round" cx="100" cy="100" r="101" fill="none" stroke="url(#ac-rd)" stroke-width="4"/>' +
+          '<circle class="bezel" cx="100" cy="100" r="99" fill="url(#ac-bz2)"/><circle class="bezel" cx="100" cy="100" r="96.6" fill="url(#ac-bz)"/>') +
       '<circle class="face" cx="100" cy="100" r="95.5" fill="url(#ac-dial)"/><g class="brush">' + brush + '</g><circle class="rim" cx="100" cy="100" r="91"/>' +
-      '<g class="ticks">' + ticks + '</g><g class="nums">' + nums + '</g><circle class="well" cx="100" cy="100" r="95.5" fill="url(#ac-well)"/>' +
+      '<g class="ticks">' + ticks + '</g><g class="nums">' + nums + '</g><circle class="well" cx="100" cy="100" r="95.5" fill="url(#ac-well)"/>' + (fine ? '<circle class="glow" cx="100" cy="100" r="95.5" fill="url(#ac-glow)"/>' : '') + /* fine: the dish's far side catches the light */
       '<rect class="digbox" x="60" y="128" width="80" height="25" rx="8"/>' +
       /* Over the digital time a hand is drawn as an outline only, so the time can be read through it: the solid hands leave out the
          readout's box (mask), and inside the box the same hands are drawn hollow, with the time on top of them. */
@@ -1378,7 +1385,7 @@
       '<text class="dig" x="100" y="141"></text><circle class="cap" cx="100" cy="100" r="5"/></svg>';
     var look = clockLook(), root = document.documentElement;
     if (look) root.classList.add('brassclock'); else root.classList.remove('brassclock'); /* the gold panel under the clock takes the clock face's gold (stylesheet) */
-    if (look) { wrap.className = 'aclock brass' + (look.hands === 'brass' ? ' gh' : '') + (look.nums === 'gold' ? ' goldnums' : ''); wrap.innerHTML = brassClockSvg(); }
+    if (look) { wrap.className = 'aclock brass' + (look.hands === 'brass' ? ' gh' : '') + (look.nums === 'gold' ? ' goldnums' : '') + (look.frame !== 'rim' ? ' ' + look.frame : ''); wrap.innerHTML = brassClockSvg(look.frame); }
     if (cfg.wallLogo) { /* a logo on the dial, between the 12 and the hands, the way a watch carries its name */
       var svgEl = wrap.querySelector('svg'), lg = document.createElementNS('http://www.w3.org/2000/svg', 'image');
       lg.setAttribute('class', 'dial-logo'); lg.setAttribute('x', '61'); lg.setAttribute('y', '45'); lg.setAttribute('width', '78'); lg.setAttribute('height', '36');
@@ -3338,7 +3345,8 @@
     var fClock = wallPick('w-clock', [['', 'Plain clock (the flat one)'], ['brass', 'Brass wall clock']], d.wallClock === 'brass' ? 'brass' : ''),
       fClockHands = wallPick('w-clock-hands', [['dark', 'Dark'], ['brass', 'Brass']], d.wallClockHands === 'brass' ? 'brass' : 'dark'),
       fClockNums = wallPick('w-clock-nums', [['dark', 'Dark'], ['gold', 'Gold']], d.wallClockNums === 'gold' ? 'gold' : 'dark'),
-      clockMore = el('div', { class: 'fields' }, [field('Hands', fClockHands), field('Numbers', fClockNums)]),
+      fClockFrame = wallPick('w-clock-frame', [['rim', 'Brass rim'], ['lip', 'Thin lip, the face sunk inside'], ['fine', 'Finest lip']], /^(lip|fine)$/.test(d.wallClockFrame) ? d.wallClockFrame : 'rim'),
+      clockMore = el('div', { class: 'fields' }, [field('Frame', fClockFrame), field('Hands', fClockHands), field('Numbers', fClockNums)]),
       clockHint = el('div', { class: 'hint', text: 'A gold face in a rim of brass, like a clock hanging on the wall. Dark hands and dark numbers are the easiest to read from far.' });
     function wallClockSync() { var on = fClock.value === 'brass'; clockMore.style.display = on ? '' : 'none'; clockHint.style.display = on ? '' : 'none'; }
     fClock.addEventListener('change', wallClockSync); wallClockSync();
@@ -3793,7 +3801,7 @@
       });
       out.nextTemplate = fNextT.value.trim() === NEXT_TEMPLATE ? '' : fNextT.value;
       out.wallLogo = fWallLogo.value.trim();
-      out.wallClock = fClock.value; out.wallClockHands = fClockHands.value; out.wallClockNums = fClockNums.value;
+      out.wallClock = fClock.value; out.wallClockHands = fClockHands.value; out.wallClockNums = fClockNums.value; out.wallClockFrame = fClockFrame.value;
       out.wallTopBar = fTopBar.checked;
       out.dayTefilla = clone(dayTef);
       var tefIds = {}; out.tefillos.forEach(function (t) { if (t.kind !== 'event') tefIds[t.id] = 1; }); /* nothing is kept for a tefilla that is no longer there */
@@ -3997,7 +4005,7 @@
     (a.tefillos || []).concat(b.tefillos || []).forEach(function (t) { names[t.id] = t.name; });
     [['name', 'Shul name'], ['rooms', 'Rooms'], ['palette', 'Colors'], ['lang', 'Board labels'], ['bigTime', 'Big number'], ['displayScale', 'Hallway screen size'], ['wallLook', 'Hallway screen colours'], ['nextTemplate', 'Next-minyan panel'], ['wallWindow', 'What the hallway screen lists'], ['nextMark', 'When the next minyan is marked'], ['pageSeconds', 'Seconds on each page'], ['countTo', 'What the countdown runs to'], ['dateFormat', 'Date format'], ['nowMinutes', '"Now" minutes'], ['countdownZmanim', 'Countdown zmanim'],
       ['candles', 'Candle lighting minutes'], ['tzeisMinutes', 'Nightfall minutes'], ['tzeisDeg', 'Nightfall degrees'], ['minchaGedola', 'Mincha gedola'], ['amidahMinutes', 'Minutes from הודו to שמונה עשרה'], ['israel', 'Eretz Yisroel calendar'], ['weeklyEarliest', 'Weekly earliest sunset'], ['clock24', '24-hour clock'],
-      ['showTzeis', 'Show צאת הכוכבים'], ['showRT', 'Show Rabbeinu Tam'], ['show60', 'Show 60 minutes'], ['siteUrl', 'Website address'], ['logo', 'Logo'], ['wallLogo', 'Logo on the clock face'], ['wallClock', 'The clock on the hallway screen'], ['wallClockHands', 'Hands of the hallway clock'], ['wallClockNums', 'Numbers of the hallway clock'], ['wallTopBar', 'Top line of the hallway screen'], ['nextPanel', 'Next-minyan panel on the hallway screen'], ['nextHold', 'Minutes the next-minyan panel stays on a minyan'], ['notifyUrl', 'Notification service'], ['smsNumber', 'SMS number'], ['smsLang', 'Text reply language'],
+      ['showTzeis', 'Show צאת הכוכבים'], ['showRT', 'Show Rabbeinu Tam'], ['show60', 'Show 60 minutes'], ['siteUrl', 'Website address'], ['logo', 'Logo'], ['wallLogo', 'Logo on the clock face'], ['wallClock', 'The clock on the hallway screen'], ['wallClockHands', 'Hands of the hallway clock'], ['wallClockNums', 'Numbers of the hallway clock'], ['wallClockFrame', 'Frame of the hallway clock'], ['wallTopBar', 'Top line of the hallway screen'], ['nextPanel', 'Next-minyan panel on the hallway screen'], ['nextHold', 'Minutes the next-minyan panel stays on a minyan'], ['notifyUrl', 'Notification service'], ['smsNumber', 'SMS number'], ['smsLang', 'Text reply language'],
       ['sponsorSeconds', 'Sponsor seconds'], ['remoteConfigUrl', 'Central schedule URL'], ['location', 'Location'], ['pinHash', 'PIN'], ['pin', 'PIN']].forEach(function (f) {
       if (same(a[f[0]], b[f[0]])) return;
       var v = b[f[0]];
@@ -4076,7 +4084,7 @@
   /* the settings the admin form fills in by itself, so a published file that never had them does not look changed */
   function withDefaults(c) {
     var o = clone(c), tz = (o.location || {}).tz || '';
-    var d = { palette: 'shul', lang: 'he', bigTime: 'start', dateFormat: /^America\//.test(tz) ? 'mdy' : 'dmy', nowMinutes: 20, sponsorSeconds: 8, tzeisDeg: 8.5, candles: 18, minchaGedola: 'later', displayScale: 100, smsLang: 'auto', amidahMinutes: 15, wallLogo: '', wallClock: '', wallClockHands: 'dark', wallClockNums: 'dark', wallTopBar: false, dayTefilla: {}, nextPanel: true, nextHold: 0, nextMark: 0, pageSeconds: 8, countTo: '', donationKinds: DONATION_KINDS, wallLook: {}, wallWindow: { mode: 'day', before: 180, after: 20, neverEmpty: true } };
+    var d = { palette: 'shul', lang: 'he', bigTime: 'start', dateFormat: /^America\//.test(tz) ? 'mdy' : 'dmy', nowMinutes: 20, sponsorSeconds: 8, tzeisDeg: 8.5, candles: 18, minchaGedola: 'later', displayScale: 100, smsLang: 'auto', amidahMinutes: 15, wallLogo: '', wallClock: '', wallClockHands: 'dark', wallClockNums: 'dark', wallClockFrame: 'rim', wallTopBar: false, dayTefilla: {}, nextPanel: true, nextHold: 0, nextMark: 0, pageSeconds: 8, countTo: '', donationKinds: DONATION_KINDS, wallLook: {}, wallWindow: { mode: 'day', before: 180, after: 20, neverEmpty: true } };
     Object.keys(d).forEach(function (k) { if (o[k] == null || o[k] === '') o[k] = d[k]; });
     /* settings saved before "by number" existed have no numbers for it: they stand at the usual ones, and are not a change */
     if (o.wallWindow && typeof o.wallWindow === 'object') { if (o.wallWindow.next == null) o.wallWindow.next = 6; if (o.wallWindow.recent == null) o.wallWindow.recent = 2; }
@@ -4313,7 +4321,7 @@
       var v0 = currentView();
       var vw0 = window.innerWidth, vh0 = window.innerHeight;
       if (v0.kind === 'display' && window.top === window && (vw0 <= 820 || vh0 < 500 || (vw0 < vh0 && vw0 < 1000) || (!v0.full && Math.max(vw0, vh0) < 1000))) {
-        var keep = location.search.replace(/^\?/, '').split('&').filter(function (kv) { return /^(at|size|clock|hands|nums)=/.test(kv); }).join('&');
+        var keep = location.search.replace(/^\?/, '').split('&').filter(function (kv) { return /^(at|size|clock|hands|nums|frame)=/.test(kv); }).join('&');
         location.replace('tv.html' + (keep ? '?' + keep : '')); return;
       }
     }

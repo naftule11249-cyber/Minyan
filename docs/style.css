@@ -1126,6 +1126,27 @@ html.lobby, html.lobby body { height: 100%; overflow: hidden; }
 #app.display .aclock.brass.goldnums .tick{ stroke: #7a5c1e; }
 #app.display .aclock.brass.goldnums .tick.major{ stroke: url(#ac-tk); }
 #app.display .aclock.brass.goldnums .ticks{ filter: drop-shadow(-.2px -.25px 0 rgba(255, 247, 218, .55)) drop-shadow(.35px .6px .35px rgba(40, 27, 4, .5)); }
+/* the thin lip (.lip): the face is a dish of spun brass. The picture is hardly larger than the dial, so everything is sized a touch
+   smaller than under the rim to come out the same on the TV. */
+#app.display .aclock.brass.lip .bezel, #app.display .aclock.brass.fine .bezel{ stroke: rgba(58, 42, 12, .5); stroke-width: .4; }
+#app.display .aclock.brass .wl-a{ stop-color: #9c7d3d; } #app.display .aclock.brass .wl-b{ stop-color: #d6bd82; } #app.display .aclock.brass .wl-c{ stop-color: #f8eecd; }
+#app.display .aclock.brass.lip .face, #app.display .aclock.brass.fine .face{ stroke: rgba(58, 42, 12, .16); stroke-width: .4; }
+#app.display .aclock.brass.lip .tick.major{ stroke-width: 3.1; }
+#app.display .aclock.brass.lip .nums text{ font-size: 17.4px; }
+#app.display .aclock.brass.lip .hour{ stroke-width: 7.14; }
+#app.display .aclock.brass.lip .minute{ stroke-width: 5.14; }
+#app.display .aclock.brass.lip .ol .hour.in{ stroke-width: 3.65; }
+#app.display .aclock.brass.lip .dig{ font-size: 15.25px; }
+#app.display .aclock.brass.lip.goldnums .nums text{ font-size: 19.15px; }
+/* the finest lip (.fine): the same dish with the thinnest lip and wall, at the plain clock's own scale and sizes */
+#app.display .aclock.brass.fine .tick.major{ stroke-width: 3.05; }
+#app.display .aclock.brass.fine .nums text{ font-size: 17.1px; }
+#app.display .aclock.brass.fine .hour{ stroke-width: 7.02; }
+#app.display .aclock.brass.fine .minute{ stroke-width: 5.06; }
+#app.display .aclock.brass.fine .ol .hour.in{ stroke-width: 3.6; }
+#app.display .aclock.brass.fine .ol .minute.in{ stroke-width: 2.25; }
+#app.display .aclock.brass.fine .dig{ font-size: 15px; }
+#app.display .aclock.brass.fine.goldnums .nums text{ font-size: 18.8px; }
 /* Under the brass clock the gold panel (פרנס החודש) wears the clock face's own gold, so the two read as one piece: the face's pale
    champagne in the middle and its deeper gold toward the edges, in a line of the rim's brass. With the plain clock the panel keeps
    its own gold (.sponsor.sp-gold above). */
