@@ -1113,14 +1113,16 @@ html.lobby, html.lobby body { height: 100%; overflow: hidden; }
 #app.display .aclock.brass .nums{ filter: drop-shadow(.35px .65px .45px rgba(40, 27, 4, .5)); }
 #app.display .aclock.brass .hands{ filter: drop-shadow(1.2px 2.3px 1.5px rgba(40, 27, 4, .46)); }
 #app.display .aclock.brass .cap{ fill: url(#ac-cap); stroke: #4d370b; stroke-width: .6; }
-/* brass hands (.gh): a rounded bar of brass over each dark hand, shaded across its width. Over the readout the hand is hollow, as on the plain
-   clock: its two brass edges pass over the box and the time is read between them. */
+/* brass hands (.gh): a rounded bar of brass over each dark hand, shaded across its width. Over the readout the hand is the same bar in a lighter
+   brass, with no outline, and the time is read on top of it. */
 #app.display .aclock.brass.gh .hand.gi{ display: block; }
 #app.display .aclock.brass.gh .hands .hand.hour:not(.gi), #app.display .aclock.brass.gh .hands .hand.minute:not(.gi){ stroke: #6a4e14; }
 #app.display .aclock.brass.gh .hands .hand.hour.gi{ stroke: url(#ac-hh); }
 #app.display .aclock.brass.gh .hands .hand.minute.gi{ stroke: url(#ac-mh); }
-#app.display .aclock.brass.gh .ol .hand.hour:not(.in){ stroke: url(#ac-hh); }
-#app.display .aclock.brass.gh .ol .hand.minute:not(.in){ stroke: url(#ac-mh); }
+#app.display .aclock.brass .hl-a{ stop-color: #b99c59; } #app.display .aclock.brass .hl-b{ stop-color: #dcc383; } #app.display .aclock.brass .hl-c{ stop-color: #f2e2b0; }
+#app.display .aclock.brass.gh .ol .hand.in{ display: none; }
+#app.display .aclock.brass.gh .ol .hand.hour:not(.in){ stroke: url(#ac-hhl); }
+#app.display .aclock.brass.gh .ol .hand.minute:not(.in){ stroke: url(#ac-mhl); }
 #app.display .aclock.brass .ol{ filter: drop-shadow(1px 2px 1.3px rgba(40, 27, 4, .34)); } /* the hand throws its shadow on the readout too, so it is seen to pass over it */
 /* gold numbers and marks (.goldnums): deep brass lit from above, with a light edge and a shadow so they stand off the face */
 #app.display .aclock.brass.goldnums .nums text{ fill: url(#ac-num); font-size: 19.6px; } /* gold on gold has less contrast than dark, so the gold numbers are a tenth larger */
