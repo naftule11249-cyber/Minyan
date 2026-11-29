@@ -1305,6 +1305,7 @@
       turn(ui.aclock.h, (p.hh % 12) * 30 + p.mm * 0.5); turn(ui.aclock.m, p.mm * 6 + p.ss * 0.1); turn(ui.aclock.s, p.ss * 6);
       if (ui.aclock.t) ui.aclock.t.textContent = h + ':' + pad2(p.mm) + ':' + pad2(p.ss);
       if (ui.aclock.d) ui.aclock.d.textContent = h + ':' + pad2(p.mm) + ':' + pad2(p.ss);
+      if (ui.aclock.d2) ui.aclock.d2.textContent = ui.aclock.d.textContent; /* the plain clock's light copy of the time */
     }
   }
   /* Which clock the hallway screen wears (Hallway screen → The clock): null for the plain flat one, or the brass wall clock with its
@@ -1380,14 +1381,17 @@
       '<filter id="ac-lg" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feColorMatrix type="matrix" values="0 0 0 0 .541  0 0 0 0 .412  0 0 0 0 .125  0 0 0 1 0"/></filter></defs>' +
       '<circle class="face" cx="100" cy="100" r="97"/><circle class="pround" cx="100" cy="100" r="97" fill="none" stroke="url(#ac-prd)" stroke-width="5"/><circle class="pedge" cx="100" cy="100" r="99.5"/><circle class="pedge" cx="100" cy="100" r="94.5"/><circle class="rim" cx="100" cy="100" r="91"/>' + svg +
       '<rect class="digbox" x="60" y="128" width="80" height="25" rx="8"/>' +
-      /* Over the digital time a hand is drawn as an outline only, so the time can be read through it: the solid hands leave out the
-         readout's box (mask), and inside the box the same hands are drawn hollow, with the time on top of them. */
+      /* Over the digital time a hand stays solid and in front, and the time is still read through it: the time is written twice,
+         dark, and on top of that in the box's own light colour, the light one showing only where a hand lies (mask ac-hm, whose
+         two lines turn with the hands). The hands are drawn in two parts, outside the box (mask) and inside it (clip), so the
+         second hand can be fainter over the time. */
       '<defs><mask id="ac-mask"><rect x="0" y="0" width="200" height="200" fill="#fff"/><rect x="60" y="128" width="80" height="25" rx="8" fill="#000"/></mask>' +
-      '<clipPath id="ac-clip"><rect x="60" y="128" width="80" height="25" rx="8"/></clipPath></defs>' +
+      '<clipPath id="ac-clip"><rect x="60" y="128" width="80" height="25" rx="8"/></clipPath>' +
+      '<mask id="ac-hm" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect x="0" y="0" width="200" height="200" fill="#000"/><line class="hand hour hm" x1="100" y1="112" x2="100" y2="52"/><line class="hand minute hm" x1="100" y1="114" x2="100" y2="30"/></mask></defs>' +
       '<g mask="url(#ac-mask)"><line class="hand hour" x1="100" y1="112" x2="100" y2="52"/><line class="hand minute" x1="100" y1="114" x2="100" y2="30"/><line class="hand second" x1="100" y1="118" x2="100" y2="24"/></g>' +
       '<g clip-path="url(#ac-clip)" class="ol"><line class="hand hour" x1="100" y1="112" x2="100" y2="52"/><line class="hand minute" x1="100" y1="114" x2="100" y2="30"/>' +
-      '<line class="hand hour in" x1="100" y1="112" x2="100" y2="52"/><line class="hand minute in" x1="100" y1="114" x2="100" y2="30"/><line class="hand second" x1="100" y1="118" x2="100" y2="24"/></g>' +
-      '<text class="dig" x="100" y="141"></text><circle class="cap" cx="100" cy="100" r="5"/></svg>';
+      '<line class="hand second" x1="100" y1="118" x2="100" y2="24"/></g>' +
+      '<text class="dig" x="100" y="141"></text><text class="dig lt" x="100" y="141" mask="url(#ac-hm)"></text><circle class="cap" cx="100" cy="100" r="5"/></svg>';
     var look = clockLook(), root = document.documentElement;
     if (look) root.classList.add('brassclock'); else root.classList.remove('brassclock'); /* the gold panel under the clock takes the clock face's gold (stylesheet) */
     if (look) { wrap.className = 'aclock brass' + (look.hands === 'brass' ? ' gh' : '') + (look.nums === 'gold' ? ' goldnums' : '') + (look.frame !== 'rim' ? ' ' + look.frame : ''); wrap.innerHTML = brassClockSvg(look.frame); }
@@ -1401,7 +1405,7 @@
     }
     var digital = withDigital === false ? null : el('div', { class: 'atime num' });
     if (digital) wrap.appendChild(digital);
-    ui.aclock = { h: wrap.querySelectorAll('.hour'), m: wrap.querySelectorAll('.minute'), s: wrap.querySelectorAll('.second'), t: digital, d: wrap.querySelector('.dig') };
+    ui.aclock = { h: wrap.querySelectorAll('.hour'), m: wrap.querySelectorAll('.minute'), s: wrap.querySelectorAll('.second'), t: digital, d: wrap.querySelector('.dig'), d2: wrap.querySelector('.dig.lt') };
     updateClock(now);
     return wrap;
   }

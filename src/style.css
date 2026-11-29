@@ -1081,6 +1081,8 @@ html.lobby, html.lobby body { height: 100%; overflow: hidden; }
 #app.display .aclock .ol .hour.in{ stroke-width: 3.6; }
 #app.display .aclock .ol .minute.in{ stroke-width: 2.2; }
 #app.display .aclock .ol .second{ opacity: .45; }
+#app.display .aclock .hand.hm{ stroke: #fff; } /* the hands as a mask: where they lie, the light copy of the time shows */
+#app.display .aclock .dig.lt{ fill: var(--panel-2); } /* the part of a figure under a hand: the box's own colour */
 #app.display .aclock .cap{ fill: #b8954b; stroke: var(--ink); stroke-width: 1.5; }
 #app.display .aclock .dial-logo { opacity: .92; }
 #app.display .aclock .digbox { fill: var(--panel-2); stroke: var(--line); stroke-width: 1; }
