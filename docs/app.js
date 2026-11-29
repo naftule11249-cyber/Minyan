@@ -1307,6 +1307,60 @@
       if (ui.aclock.d) ui.aclock.d.textContent = h + ':' + pad2(p.mm) + ':' + pad2(p.ss);
     }
   }
+  /* Which clock the hallway screen wears (Hallway screen → The clock): null for the plain flat one, or the brass wall clock with its
+     hands (dark | brass) and numbers (dark | gold). ?clock=brass or ?clock=plain in the address, with &hands= and &nums=, tries
+     another one on that screen only, without saving anything. */
+  function clockLook() {
+    var s = location.search, m = /[?&]clock=(brass|plain)(?:&|$)/.exec(s), h = /[?&]hands=(dark|brass)(?:&|$)/.exec(s), n = /[?&]nums=(dark|gold)(?:&|$)/.exec(s);
+    if ((m ? m[1] : cfg.wallClock) !== 'brass') return null;
+    return { hands: h ? h[1] : cfg.wallClockHands === 'brass' ? 'brass' : 'dark', nums: n ? n[1] : cfg.wallClockNums === 'gold' ? 'gold' : 'dark' };
+  }
+  /* the brass wall clock's drawing: the same parts and class names as the plain clock's, so the hands, the readout and the logo are
+     worked exactly as they are there */
+  function brassClockSvg() {
+    var ticks = '', nums = '', brush = '', i, a, k;
+    function rimPt(deg) { var r = deg * Math.PI / 180; return (100 + 95.4 * Math.sin(r)).toFixed(2) + ',' + (100 - 95.4 * Math.cos(r)).toFixed(2); }
+    function stop(off, col, op) { return '<stop offset="' + off + '" stop-color="' + col + '" stop-opacity="' + op + '"/>'; }
+    /* the brushed metal of the face: thin wedges from the middle, lighter along one line and a little darker across it, the way a
+       turned brass plate takes the light, each a touch stronger or weaker than its neighbour like the grain of the brushing. */
+    for (i = 0; i < 240; i++) {
+      k = Math.cos(2 * (i * 1.5 - 38) * Math.PI / 180);
+      brush += '<polygon class="' + (k > 0 ? 'lt' : 'dk') + '" points="100,100 ' + rimPt(i * 1.5 - .8) + ' ' + rimPt(i * 1.5 + .8) + '" opacity="' + Math.min(1, (.1 + .9 * k * k) * (.65 + .7 * ((i * 62) % 97) / 97)).toFixed(3) + '"/>';
+    }
+    for (i = 0; i < 60; i++) ticks += '<line class="tick' + (i % 5 ? '' : ' major') + '" x1="100" y1="' + (i % 5 ? 9 : 6) + '" x2="100" y2="' + (i % 5 ? 13 : 16) + '" transform="rotate(' + (i * 6) + ' 100 100)"/>';
+    for (i = 1; i <= 12; i++) { a = i * Math.PI / 6; nums += '<text x="' + (100 + 73 * Math.sin(a)).toFixed(1) + '" y="' + (100 - 73 * Math.cos(a)).toFixed(1) + '">' + i + '</text>'; }
+    /* The clock is drawn as a thing hanging on the wall, lit from the top left. From the outside in: a rounded frame of brass (a ring
+       shaded corner to corner, with a second shading across its thickness that rounds it), a slope down to the dial lit the other
+       way, a thin lip, the dial sunk inside (the frame's shadow lies on its top left edge), then the marks, numbers and hands, and
+       last the glass. The picture is drawn larger than the dial (viewBox) so the frame stands outside the old face; the numbers,
+       hands and readout are set larger in the stylesheet to stay the size they were on the TV. The plain clock (analogClock's own drawing) has none of this. */
+    return '<svg viewBox="-4 -4 208 208"><defs>' +
+      '<linearGradient id="ac-bz" x1="0" y1="0" x2="1" y2="1"><stop class="bz-hi" offset="0"/><stop class="bz-mid" offset=".34"/><stop class="bz-lo" offset=".7"/><stop class="bz-mid" offset="1"/></linearGradient>' +
+      '<linearGradient id="ac-bz2" x1="0" y1="0" x2="1" y2="1"><stop class="bz-lo" offset="0"/><stop class="bz-mid" offset=".45"/><stop class="bz-hi" offset="1"/></linearGradient>' +
+      '<radialGradient id="ac-rd" gradientUnits="userSpaceOnUse" cx="100" cy="100" r="103">' + stop('.961', '#2a1c04', '.45') + stop('.974', '#fff6d6', '.6') + stop('.989', '#fff6d6', '0') + stop('1', '#2a1c04', '.5') + '</radialGradient>' +
+      '<radialGradient id="ac-dial" cx=".5" cy=".5" r=".5"><stop class="dl-in" offset="0"/><stop class="dl-out" offset="1"/></radialGradient>' +
+      '<radialGradient id="ac-well" cx=".53" cy=".54" r=".53">' + stop('0', '#2a1c04', '0') + stop('.8', '#2a1c04', '0') + stop('.93', '#2a1c04', '.17') + stop('1', '#2a1c04', '.46') + '</radialGradient>' +
+      '<linearGradient id="ac-glass" x1="0" y1="0" x2=".75" y2=".9">' + stop('0', '#ffffff', '.17') + stop('.34', '#ffffff', '.04') + stop('.6', '#ffffff', '0') + '</linearGradient>' +
+      '<linearGradient id="ac-num" x1="0" y1="0" x2="0" y2="1"><stop class="nm-a" offset="0"/><stop class="nm-b" offset=".5"/><stop class="nm-c" offset="1"/></linearGradient>' +
+      '<radialGradient id="ac-cap" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fbe9b0"/><stop offset=".45" stop-color="#c79f47"/><stop offset="1" stop-color="#6a4e14"/></radialGradient>' +
+      /* the shading across a hand or a mark: set out in its own space, so it turns with it */
+      '<linearGradient id="ac-hh" gradientUnits="userSpaceOnUse" x1="96.35" y1="0" x2="103.65" y2="0"><stop class="hd-a" offset="0"/><stop class="hd-b" offset=".26"/><stop class="hd-c" offset=".46"/><stop class="hd-b" offset=".72"/><stop class="hd-a" offset="1"/></linearGradient>' +
+      '<linearGradient id="ac-mh" gradientUnits="userSpaceOnUse" x1="97.38" y1="0" x2="102.62" y2="0"><stop class="hd-a" offset="0"/><stop class="hd-b" offset=".26"/><stop class="hd-c" offset=".46"/><stop class="hd-b" offset=".72"/><stop class="hd-a" offset="1"/></linearGradient>' +
+      '<linearGradient id="ac-tk" gradientUnits="userSpaceOnUse" x1="98.3" y1="0" x2="101.7" y2="0"><stop class="hd-a" offset="0"/><stop class="hd-b" offset=".45"/><stop class="hd-a" offset="1"/></linearGradient></defs>' +
+      '<circle class="bezel" cx="100" cy="100" r="103" fill="url(#ac-bz)"/><circle class="round" cx="100" cy="100" r="101" fill="none" stroke="url(#ac-rd)" stroke-width="4"/>' +
+      '<circle class="bezel" cx="100" cy="100" r="99" fill="url(#ac-bz2)"/><circle class="bezel" cx="100" cy="100" r="96.6" fill="url(#ac-bz)"/>' +
+      '<circle class="face" cx="100" cy="100" r="95.5" fill="url(#ac-dial)"/><g class="brush">' + brush + '</g><circle class="rim" cx="100" cy="100" r="91"/>' +
+      '<g class="ticks">' + ticks + '</g><g class="nums">' + nums + '</g><circle class="well" cx="100" cy="100" r="95.5" fill="url(#ac-well)"/>' +
+      '<rect class="digbox" x="60" y="128" width="80" height="25" rx="8"/>' +
+      /* Over the digital time a hand is drawn as an outline only, so the time can be read through it: the solid hands leave out the
+         readout's box (mask), and inside the box the same hands are drawn hollow, with the time on top of them. */
+      '<defs><mask id="ac-mask"><rect x="-8" y="-8" width="216" height="216" fill="#fff"/><rect x="60" y="128" width="80" height="25" rx="8" fill="#000"/></mask>' +
+      '<clipPath id="ac-clip"><rect x="60" y="128" width="80" height="25" rx="8"/></clipPath></defs>' +
+      '<g mask="url(#ac-mask)" class="hands"><line class="hand hour" x1="100" y1="112" x2="100" y2="52"/><line class="hand minute" x1="100" y1="114" x2="100" y2="30"/><line class="hand hour gi" x1="100" y1="112" x2="100" y2="52"/><line class="hand minute gi" x1="100" y1="114" x2="100" y2="30"/><line class="hand second" x1="100" y1="118" x2="100" y2="24"/></g>' +
+      '<g clip-path="url(#ac-clip)" class="ol"><line class="hand hour" x1="100" y1="112" x2="100" y2="52"/><line class="hand minute" x1="100" y1="114" x2="100" y2="30"/>' +
+      '<line class="hand hour in" x1="100" y1="112" x2="100" y2="52"/><line class="hand minute in" x1="100" y1="114" x2="100" y2="30"/><line class="hand second" x1="100" y1="118" x2="100" y2="24"/></g>' +
+      '<text class="dig" x="100" y="141"></text><circle class="cap" cx="100" cy="100" r="5.4"/><circle class="glass" cx="100" cy="100" r="95.5" fill="url(#ac-glass)"/></svg>';
+  }
   /* the lobby screen's round clock: an SVG face whose hands updateClock turns every second */
   function analogClock(now, withDigital) {
     var wrap = el('div', { class: 'aclock', 'aria-hidden': 'true' }), svg = '', i, a;
@@ -1322,6 +1376,8 @@
       '<g clip-path="url(#ac-clip)" class="ol"><line class="hand hour" x1="100" y1="112" x2="100" y2="52"/><line class="hand minute" x1="100" y1="114" x2="100" y2="30"/>' +
       '<line class="hand hour in" x1="100" y1="112" x2="100" y2="52"/><line class="hand minute in" x1="100" y1="114" x2="100" y2="30"/><line class="hand second" x1="100" y1="118" x2="100" y2="24"/></g>' +
       '<text class="dig" x="100" y="141"></text><circle class="cap" cx="100" cy="100" r="5"/></svg>';
+    var look = clockLook();
+    if (look) { wrap.className = 'aclock brass' + (look.hands === 'brass' ? ' gh' : '') + (look.nums === 'gold' ? ' goldnums' : ''); wrap.innerHTML = brassClockSvg(); }
     if (cfg.wallLogo) { /* a logo on the dial, between the 12 and the hands, the way a watch carries its name */
       var svgEl = wrap.querySelector('svg'), lg = document.createElementNS('http://www.w3.org/2000/svg', 'image');
       lg.setAttribute('class', 'dial-logo'); lg.setAttribute('x', '61'); lg.setAttribute('y', '45'); lg.setAttribute('width', '78'); lg.setAttribute('height', '36');
@@ -3276,7 +3332,17 @@
     nextRest.appendChild(varRow);
     nextRest.appendChild(el('div', { class: 'bar actions' }, [el('button', { type: 'button', class: 'btn small', text: 'Back to the usual lines', 'data-nodirty': '1', onclick: function () { fNextT.value = NEXT_TEMPLATE; markDirty(); } })]));
     nextSync();
-    var cWallClock = card('The clock', 'A logo on the clock face, above the hands. Put the picture beside the website (logo.png) or paste its web address; leave it empty for a plain face.');
+    var cWallClock = card('The clock', 'Which clock hangs on the hallway screen, and a logo on its face, above the hands. For the logo put the picture beside the website (logo.png) or paste its web address; leave it empty for a plain face.');
+    function wallPick(id, opts, val) { var s = el('select', { id: id }, opts.map(function (o) { return el('option', { value: o[0], text: o[1] }); })); s.value = val; return s; }
+    var fClock = wallPick('w-clock', [['', 'Plain clock (the flat one)'], ['brass', 'Brass wall clock']], d.wallClock === 'brass' ? 'brass' : ''),
+      fClockHands = wallPick('w-clock-hands', [['dark', 'Dark'], ['brass', 'Brass']], d.wallClockHands === 'brass' ? 'brass' : 'dark'),
+      fClockNums = wallPick('w-clock-nums', [['dark', 'Dark'], ['gold', 'Gold']], d.wallClockNums === 'gold' ? 'gold' : 'dark'),
+      clockMore = el('div', { class: 'fields' }, [field('Hands', fClockHands), field('Numbers', fClockNums)]),
+      clockHint = el('div', { class: 'hint', text: 'A gold face in a rim of brass, like a clock hanging on the wall. Dark hands and dark numbers are the easiest to read from far.' });
+    function wallClockSync() { var on = fClock.value === 'brass'; clockMore.style.display = on ? '' : 'none'; clockHint.style.display = on ? '' : 'none'; }
+    fClock.addEventListener('change', wallClockSync); wallClockSync();
+    cWallClock.body.appendChild(el('div', { class: 'fields' }, [field('The clock', fClock)]));
+    cWallClock.body.appendChild(clockMore); cWallClock.body.appendChild(clockHint);
     var fWallLogo = inp('w-logo', d.wallLogo || '', { dir: 'ltr', placeholder: 'logo.png' });
     cWallClock.body.appendChild(el('div', { class: 'fields' }, [field('Logo on the clock face', fWallLogo)]));
     sp.appendChild(cWallBase); sp.appendChild(cWallLook); sp.appendChild(cWallTop); sp.appendChild(cWallClock); sp.appendChild(cWallNext); sp.appendChild(cWallShow); sp.appendChild(cWallTiles);
@@ -3726,6 +3792,7 @@
       });
       out.nextTemplate = fNextT.value.trim() === NEXT_TEMPLATE ? '' : fNextT.value;
       out.wallLogo = fWallLogo.value.trim();
+      out.wallClock = fClock.value; out.wallClockHands = fClockHands.value; out.wallClockNums = fClockNums.value;
       out.wallTopBar = fTopBar.checked;
       out.dayTefilla = clone(dayTef);
       var tefIds = {}; out.tefillos.forEach(function (t) { if (t.kind !== 'event') tefIds[t.id] = 1; }); /* nothing is kept for a tefilla that is no longer there */
@@ -3929,7 +3996,7 @@
     (a.tefillos || []).concat(b.tefillos || []).forEach(function (t) { names[t.id] = t.name; });
     [['name', 'Shul name'], ['rooms', 'Rooms'], ['palette', 'Colors'], ['lang', 'Board labels'], ['bigTime', 'Big number'], ['displayScale', 'Hallway screen size'], ['wallLook', 'Hallway screen colours'], ['nextTemplate', 'Next-minyan panel'], ['wallWindow', 'What the hallway screen lists'], ['nextMark', 'When the next minyan is marked'], ['pageSeconds', 'Seconds on each page'], ['countTo', 'What the countdown runs to'], ['dateFormat', 'Date format'], ['nowMinutes', '"Now" minutes'], ['countdownZmanim', 'Countdown zmanim'],
       ['candles', 'Candle lighting minutes'], ['tzeisMinutes', 'Nightfall minutes'], ['tzeisDeg', 'Nightfall degrees'], ['minchaGedola', 'Mincha gedola'], ['amidahMinutes', 'Minutes from הודו to שמונה עשרה'], ['israel', 'Eretz Yisroel calendar'], ['weeklyEarliest', 'Weekly earliest sunset'], ['clock24', '24-hour clock'],
-      ['showTzeis', 'Show צאת הכוכבים'], ['showRT', 'Show Rabbeinu Tam'], ['show60', 'Show 60 minutes'], ['siteUrl', 'Website address'], ['logo', 'Logo'], ['wallLogo', 'Logo on the clock face'], ['wallTopBar', 'Top line of the hallway screen'], ['nextPanel', 'Next-minyan panel on the hallway screen'], ['nextHold', 'Minutes the next-minyan panel stays on a minyan'], ['notifyUrl', 'Notification service'], ['smsNumber', 'SMS number'], ['smsLang', 'Text reply language'],
+      ['showTzeis', 'Show צאת הכוכבים'], ['showRT', 'Show Rabbeinu Tam'], ['show60', 'Show 60 minutes'], ['siteUrl', 'Website address'], ['logo', 'Logo'], ['wallLogo', 'Logo on the clock face'], ['wallClock', 'The clock on the hallway screen'], ['wallClockHands', 'Hands of the hallway clock'], ['wallClockNums', 'Numbers of the hallway clock'], ['wallTopBar', 'Top line of the hallway screen'], ['nextPanel', 'Next-minyan panel on the hallway screen'], ['nextHold', 'Minutes the next-minyan panel stays on a minyan'], ['notifyUrl', 'Notification service'], ['smsNumber', 'SMS number'], ['smsLang', 'Text reply language'],
       ['sponsorSeconds', 'Sponsor seconds'], ['remoteConfigUrl', 'Central schedule URL'], ['location', 'Location'], ['pinHash', 'PIN'], ['pin', 'PIN']].forEach(function (f) {
       if (same(a[f[0]], b[f[0]])) return;
       var v = b[f[0]];
@@ -4008,7 +4075,7 @@
   /* the settings the admin form fills in by itself, so a published file that never had them does not look changed */
   function withDefaults(c) {
     var o = clone(c), tz = (o.location || {}).tz || '';
-    var d = { palette: 'shul', lang: 'he', bigTime: 'start', dateFormat: /^America\//.test(tz) ? 'mdy' : 'dmy', nowMinutes: 20, sponsorSeconds: 8, tzeisDeg: 8.5, candles: 18, minchaGedola: 'later', displayScale: 100, smsLang: 'auto', amidahMinutes: 15, wallLogo: '', wallTopBar: false, dayTefilla: {}, nextPanel: true, nextHold: 0, nextMark: 0, pageSeconds: 8, countTo: '', donationKinds: DONATION_KINDS, wallLook: {}, wallWindow: { mode: 'day', before: 180, after: 20, neverEmpty: true } };
+    var d = { palette: 'shul', lang: 'he', bigTime: 'start', dateFormat: /^America\//.test(tz) ? 'mdy' : 'dmy', nowMinutes: 20, sponsorSeconds: 8, tzeisDeg: 8.5, candles: 18, minchaGedola: 'later', displayScale: 100, smsLang: 'auto', amidahMinutes: 15, wallLogo: '', wallClock: '', wallClockHands: 'dark', wallClockNums: 'dark', wallTopBar: false, dayTefilla: {}, nextPanel: true, nextHold: 0, nextMark: 0, pageSeconds: 8, countTo: '', donationKinds: DONATION_KINDS, wallLook: {}, wallWindow: { mode: 'day', before: 180, after: 20, neverEmpty: true } };
     Object.keys(d).forEach(function (k) { if (o[k] == null || o[k] === '') o[k] = d[k]; });
     /* settings saved before "by number" existed have no numbers for it: they stand at the usual ones, and are not a change */
     if (o.wallWindow && typeof o.wallWindow === 'object') { if (o.wallWindow.next == null) o.wallWindow.next = 6; if (o.wallWindow.recent == null) o.wallWindow.recent = 2; }
@@ -4245,7 +4312,7 @@
       var v0 = currentView();
       var vw0 = window.innerWidth, vh0 = window.innerHeight;
       if (v0.kind === 'display' && window.top === window && (vw0 <= 820 || vh0 < 500 || (vw0 < vh0 && vw0 < 1000) || (!v0.full && Math.max(vw0, vh0) < 1000))) {
-        var keep = location.search.replace(/^\?/, '').split('&').filter(function (kv) { return /^(at|size)=/.test(kv); }).join('&');
+        var keep = location.search.replace(/^\?/, '').split('&').filter(function (kv) { return /^(at|size|clock|hands|nums)=/.test(kv); }).join('&');
         location.replace('tv.html' + (keep ? '?' + keep : '')); return;
       }
     }

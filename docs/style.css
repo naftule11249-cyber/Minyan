@@ -1084,6 +1084,48 @@ html.lobby, html.lobby body { height: 100%; overflow: hidden; }
 #app.display .aclock .digbox { fill: var(--panel-2); stroke: var(--line); stroke-width: 1; }
 #app.display .aclock .dig { fill: var(--ink); font-family: var(--font-ui); font-size: 15px; font-weight: 700; letter-spacing: .5px; text-anchor: middle; dominant-baseline: middle; direction: ltr; }
 #app.display .aclock .atime{ font-size: 1.45rem; font-weight: 700; color: var(--muted); letter-spacing: .04em; direction: ltr; }
+/* ---------- the brass wall clock (Hallway screen → The clock → Brass wall clock): .aclock.brass ----------
+   A clock hanging on the lobby's wall, lit from the top left. The gold is the polished brass of the lobby's railings (hue about 41
+   degrees, measured off a photo of the stairs), the face a paler matte cut of it, the readout ivory so the written time stays the
+   clearest thing on the dial. Depth, not outlines, sets one part off from the next: the frame throws a shadow on the wall and into
+   the dial, the numbers and marks stand a hair off the face, the hands higher. Its drawing is larger than the plain clock's (the
+   rim stands outside the dial), so the numbers, hands and readout are sized here to come out on the TV as large as the plain ones. */
+#app.display .aclock.brass svg{ overflow: visible; filter: drop-shadow(1px 2px 2px rgba(40, 28, 8, .34)) drop-shadow(8px 14px 15px rgba(40, 28, 8, .34)); }
+#app.display .aclock.brass .bz-hi{ stop-color: #f7ebc4; } #app.display .aclock.brass .bz-mid{ stop-color: #b8954b; } #app.display .aclock.brass .bz-lo{ stop-color: #73581f; }
+#app.display .aclock.brass .dl-in{ stop-color: #f3e7c4; } #app.display .aclock.brass .dl-out{ stop-color: #dfc88f; }
+#app.display .aclock.brass .hd-a{ stop-color: #513a0c; } #app.display .aclock.brass .hd-b{ stop-color: #8f6b1e; } #app.display .aclock.brass .hd-c{ stop-color: #cda64c; }
+#app.display .aclock.brass .nm-a{ stop-color: #8c6717; } #app.display .aclock.brass .nm-b{ stop-color: #5e4408; } #app.display .aclock.brass .nm-c{ stop-color: #3a2804; }
+#app.display .aclock.brass .bezel{ stroke: rgba(58, 42, 12, .38); stroke-width: .5; }
+#app.display .aclock.brass .brush .lt{ fill: rgba(255, 250, 232, .34); } #app.display .aclock.brass .brush .dk{ fill: rgba(96, 70, 20, .09); }
+#app.display .aclock.brass .face{ fill: url(#ac-dial); stroke: rgba(58, 42, 12, .45); stroke-width: .7; }
+#app.display .aclock.brass .rim{ stroke: #8a6d33; opacity: .5; }
+#app.display .aclock.brass .tick.major{ stroke-width: 3.2; }
+#app.display .aclock.brass .nums text{ font-size: 17.8px; }
+#app.display .aclock.brass .hour{ stroke-width: 7.3; }
+#app.display .aclock.brass .minute{ stroke-width: 5.25; }
+#app.display .aclock.brass .hand.gi{ display: none; }
+#app.display .aclock.brass .ol .hand.in{ stroke: #f4eedf; }
+#app.display .aclock.brass .ol .hour.in{ stroke-width: 3.75; }
+#app.display .aclock.brass .ol .minute.in{ stroke-width: 2.3; }
+#app.display .aclock.brass .digbox{ fill: #f4eedf; stroke: #8a6d33; }
+#app.display .aclock.brass .dig{ font-size: 15.6px; }
+#app.display .aclock.brass .ticks{ filter: drop-shadow(.3px .55px .4px rgba(40, 27, 4, .5)); }
+#app.display .aclock.brass .nums{ filter: drop-shadow(.35px .65px .45px rgba(40, 27, 4, .5)); }
+#app.display .aclock.brass .hands{ filter: drop-shadow(1.2px 2.3px 1.5px rgba(40, 27, 4, .46)); }
+#app.display .aclock.brass .cap{ fill: url(#ac-cap); stroke: #4d370b; stroke-width: .6; }
+/* brass hands (.gh): a rounded bar of brass over each dark hand, shaded across its width; over the readout a tint the time shows through */
+#app.display .aclock.brass.gh .hand.gi{ display: block; }
+#app.display .aclock.brass.gh .hands .hand.hour:not(.gi), #app.display .aclock.brass.gh .hands .hand.minute:not(.gi){ stroke: #6a4e14; }
+#app.display .aclock.brass.gh .hands .hand.hour.gi{ stroke: url(#ac-hh); }
+#app.display .aclock.brass.gh .hands .hand.minute.gi{ stroke: url(#ac-mh); }
+#app.display .aclock.brass.gh .ol .hand.in{ display: none; }
+#app.display .aclock.brass.gh .ol .hand.hour:not(.in), #app.display .aclock.brass.gh .ol .hand.minute:not(.in){ stroke: #8f6b1e; opacity: .4; }
+/* gold numbers and marks (.goldnums): deep brass lit from above, with a light edge and a shadow so they stand off the face */
+#app.display .aclock.brass.goldnums .nums text{ fill: url(#ac-num); }
+#app.display .aclock.brass.goldnums .nums{ filter: drop-shadow(-.2px -.25px 0 rgba(255, 247, 218, .6)) drop-shadow(.35px .65px .35px rgba(40, 27, 4, .5)); }
+#app.display .aclock.brass.goldnums .tick{ stroke: #7a5c1e; }
+#app.display .aclock.brass.goldnums .tick.major{ stroke: url(#ac-tk); }
+#app.display .aclock.brass.goldnums .ticks{ filter: drop-shadow(-.2px -.25px 0 rgba(255, 247, 218, .55)) drop-shadow(.35px .6px .35px rgba(40, 27, 4, .5)); }
 @media (max-width: 820px) { #app.display:not(.room) main.wall { grid-template-columns: 1fr; } }
 
 
