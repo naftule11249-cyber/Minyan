@@ -1376,7 +1376,8 @@
       '<g clip-path="url(#ac-clip)" class="ol"><line class="hand hour" x1="100" y1="112" x2="100" y2="52"/><line class="hand minute" x1="100" y1="114" x2="100" y2="30"/>' +
       '<line class="hand hour in" x1="100" y1="112" x2="100" y2="52"/><line class="hand minute in" x1="100" y1="114" x2="100" y2="30"/><line class="hand second" x1="100" y1="118" x2="100" y2="24"/></g>' +
       '<text class="dig" x="100" y="141"></text><circle class="cap" cx="100" cy="100" r="5"/></svg>';
-    var look = clockLook();
+    var look = clockLook(), root = document.documentElement;
+    if (look) root.classList.add('brassclock'); else root.classList.remove('brassclock'); /* the gold panel under the clock takes the clock face's gold (stylesheet) */
     if (look) { wrap.className = 'aclock brass' + (look.hands === 'brass' ? ' gh' : '') + (look.nums === 'gold' ? ' goldnums' : ''); wrap.innerHTML = brassClockSvg(); }
     if (cfg.wallLogo) { /* a logo on the dial, between the 12 and the hands, the way a watch carries its name */
       var svgEl = wrap.querySelector('svg'), lg = document.createElementNS('http://www.w3.org/2000/svg', 'image');

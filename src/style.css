@@ -1126,6 +1126,10 @@ html.lobby, html.lobby body { height: 100%; overflow: hidden; }
 #app.display .aclock.brass.goldnums .tick{ stroke: #7a5c1e; }
 #app.display .aclock.brass.goldnums .tick.major{ stroke: url(#ac-tk); }
 #app.display .aclock.brass.goldnums .ticks{ filter: drop-shadow(-.2px -.25px 0 rgba(255, 247, 218, .55)) drop-shadow(.35px .6px .35px rgba(40, 27, 4, .5)); }
+/* Under the brass clock the gold panel (פרנס החודש) wears the clock face's own gold, so the two read as one piece: the face's pale
+   champagne in the middle and its deeper gold toward the edges, in a line of the rim's brass. With the plain clock the panel keeps
+   its own gold (.sponsor.sp-gold above). */
+html.brassclock #app.display .wall .sponsor.sp-gold{ background: radial-gradient(ellipse 80% 105% at 50% 42%, #f3e7c4 0%, #eadab0 55%, #dfcb9a 100%); border-color: #b8954b; }
 @media (max-width: 820px) { #app.display:not(.room) main.wall { grid-template-columns: 1fr; } }
 
 
