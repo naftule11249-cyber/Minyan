@@ -1086,7 +1086,7 @@ html.lobby, html.lobby body { height: 100%; overflow: hidden; }
 #app.display .aclock .atime{ font-size: 1.45rem; font-weight: 700; color: var(--muted); letter-spacing: .04em; direction: ltr; }
 /* ---------- the brass wall clock (Hallway screen → The clock → Brass wall clock): .aclock.brass ----------
    A clock hanging on the lobby's wall, lit from the top left. The gold is the polished brass of the lobby's railings (hue about 41
-   degrees, measured off a photo of the stairs), the face a paler matte cut of it, the readout ivory so the written time stays the
+   degrees, measured off a photo of the stairs), the face a paler matte cut of it, the readout a window of that same pale gold so the written time stays the
    clearest thing on the dial. Depth, not outlines, sets one part off from the next: the frame throws a shadow on the wall and into
    the dial, the numbers and marks stand a hair off the face, the hands higher. Its drawing is larger than the plain clock's (the
    rim stands outside the dial), so the numbers, hands and readout are sized here to come out on the TV as large as the plain ones. */
@@ -1104,27 +1104,26 @@ html.lobby, html.lobby body { height: 100%; overflow: hidden; }
 #app.display .aclock.brass .hour{ stroke-width: 7.3; }
 #app.display .aclock.brass .minute{ stroke-width: 5.25; }
 #app.display .aclock.brass .hand.gi{ display: none; }
-#app.display .aclock.brass .ol .hand.in{ stroke: #f4eedf; }
+#app.display .aclock.brass .ol .hand.in{ stroke: #ecdcaf; }
 #app.display .aclock.brass .ol .hour.in{ stroke-width: 3.75; }
 #app.display .aclock.brass .ol .minute.in{ stroke-width: 2.3; }
-#app.display .aclock.brass .digbox{ fill: #f4eedf; stroke: #8a6d33; }
+#app.display .aclock.brass .digbox{ fill: #ecdcaf; stroke: #8a6d33; } /* the readout: a window of the face's own pale gold */
 #app.display .aclock.brass .dig{ font-size: 15.6px; }
 #app.display .aclock.brass .ticks{ filter: drop-shadow(.3px .55px .4px rgba(40, 27, 4, .5)); }
 #app.display .aclock.brass .nums{ filter: drop-shadow(.35px .65px .45px rgba(40, 27, 4, .5)); }
 #app.display .aclock.brass .hands{ filter: drop-shadow(1.2px 2.3px 1.5px rgba(40, 27, 4, .46)); }
 #app.display .aclock.brass .cap{ fill: url(#ac-cap); stroke: #4d370b; stroke-width: .6; }
-/* brass hands (.gh): a rounded bar of brass over each dark hand, shaded across its width. Over the readout the hand is the same bar a step
-   lighter, with no outline - still plainly a hand, so the hands can be read there too - and the written time stands on top of it,
-   each figure in a thin light rim (.dig below) so it reads across the hand. A wide rim hides the hands; keep it thin. */
+/* brass hands (.gh): a rounded bar of brass over each dark hand, shaded across its width. The readout is gold like the face, so the
+   hand passes over it as it is - no outline, no lighter cut - and the written time stands on top of it, each figure in a thin
+   light rim (.dig below) so it reads across the hand. A wide rim hides the hands; keep it thin. */
 #app.display .aclock.brass.gh .hand.gi{ display: block; }
 #app.display .aclock.brass.gh .hands .hand.hour:not(.gi), #app.display .aclock.brass.gh .hands .hand.minute:not(.gi){ stroke: #6a4e14; }
 #app.display .aclock.brass.gh .hands .hand.hour.gi{ stroke: url(#ac-hh); }
 #app.display .aclock.brass.gh .hands .hand.minute.gi{ stroke: url(#ac-mh); }
-#app.display .aclock.brass .hl-a{ stop-color: #7d5f1f; } #app.display .aclock.brass .hl-b{ stop-color: #ae8c3d; } #app.display .aclock.brass .hl-c{ stop-color: #dabd6c; }
-#app.display .aclock.brass.gh .dig{ paint-order: stroke; stroke: #f8f3e6; stroke-width: 1.15px; stroke-linejoin: round; } /* a thin rim of the box's ivory round every figure: where a hand passes under the time, the figures still stand clear of it */
+#app.display .aclock.brass.gh .dig{ paint-order: stroke; stroke: #f8efd0; stroke-width: 1.15px; stroke-linejoin: round; }
 #app.display .aclock.brass.gh .ol .hand.in{ display: none; }
-#app.display .aclock.brass.gh .ol .hand.hour:not(.in){ stroke: url(#ac-hhl); }
-#app.display .aclock.brass.gh .ol .hand.minute:not(.in){ stroke: url(#ac-mhl); }
+#app.display .aclock.brass.gh .ol .hand.hour:not(.in){ stroke: url(#ac-hh); }
+#app.display .aclock.brass.gh .ol .hand.minute:not(.in){ stroke: url(#ac-mh); }
 #app.display .aclock.brass .ol{ filter: drop-shadow(1px 2px 1.3px rgba(40, 27, 4, .34)); } /* the hand throws its shadow on the readout too, so it is seen to pass over it */
 /* gold numbers and marks (.goldnums): deep brass lit from above, with a light edge and a shadow so they stand off the face */
 #app.display .aclock.brass.goldnums .nums text{ fill: url(#ac-num); font-size: 19.6px; } /* gold on gold has less contrast than dark, so the gold numbers are a tenth larger */

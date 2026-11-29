@@ -1351,9 +1351,6 @@
       /* the shading across a hand or a mark: set out in its own space, so it turns with it */
       '<linearGradient id="ac-hh" gradientUnits="userSpaceOnUse" x1="' + (100 - hw) + '" y1="0" x2="' + (100 + hw) + '" y2="0"><stop class="hd-a" offset="0"/><stop class="hd-b" offset=".26"/><stop class="hd-c" offset=".46"/><stop class="hd-b" offset=".72"/><stop class="hd-a" offset="1"/></linearGradient>' +
       '<linearGradient id="ac-mh" gradientUnits="userSpaceOnUse" x1="' + (100 - mw) + '" y1="0" x2="' + (100 + mw) + '" y2="0"><stop class="hd-a" offset="0"/><stop class="hd-b" offset=".26"/><stop class="hd-c" offset=".46"/><stop class="hd-b" offset=".72"/><stop class="hd-a" offset="1"/></linearGradient>' +
-      /* the same shading in a lighter brass: a brass hand where it passes over the readout */
-      '<linearGradient id="ac-hhl" gradientUnits="userSpaceOnUse" x1="' + (100 - hw) + '" y1="0" x2="' + (100 + hw) + '" y2="0"><stop class="hl-a" offset="0"/><stop class="hl-b" offset=".26"/><stop class="hl-c" offset=".46"/><stop class="hl-b" offset=".72"/><stop class="hl-a" offset="1"/></linearGradient>' +
-      '<linearGradient id="ac-mhl" gradientUnits="userSpaceOnUse" x1="' + (100 - mw) + '" y1="0" x2="' + (100 + mw) + '" y2="0"><stop class="hl-a" offset="0"/><stop class="hl-b" offset=".26"/><stop class="hl-c" offset=".46"/><stop class="hl-b" offset=".72"/><stop class="hl-a" offset="1"/></linearGradient>' +
       '<linearGradient id="ac-tk" gradientUnits="userSpaceOnUse" x1="98.3" y1="0" x2="101.7" y2="0"><stop class="hd-a" offset="0"/><stop class="hd-b" offset=".45"/><stop class="hd-a" offset="1"/></linearGradient></defs>' +
       (fine ? '<circle class="bezel" cx="100" cy="100" r="98.2" fill="url(#ac-bz)"/><circle class="wall" cx="100" cy="100" r="96.9" fill="url(#ac-wl)"/>'
         : lip ? '<circle class="bezel" cx="100" cy="100" r="100.9" fill="url(#ac-bz)"/><circle class="wall" cx="100" cy="100" r="98.9" fill="url(#ac-wl)"/>'
