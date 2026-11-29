@@ -180,10 +180,13 @@
  ],
  "smsNumber": "+1 929 828 7677",
  "remoteConfigUrl": "",
- "savedAt": 1795760875235,
+ "savedAt": 1795942751004,
  "siteUrl": "https://minyan.cascadeshul.org/",
  "logo": "",
  "wallLogo": "logo-name.png",
+ "wallClock": "brass",
+ "wallClockHands": "brass",
+ "wallClockNums": "gold",
  "rooms": "ברך משה, דברי יואל, לב אהרן, שלמה יודא, היכל אדל, היכל ביהמ״ד, היכל חנה",
  "pinHash": "8b59ac74b7a26072c640bd9ee3450c9ef50c9b7fb315cf43feb1ad4c2e2fa302",
  "githubRepo": "naftule11249-cyber/Minyan",
@@ -298,9 +301,7 @@
    "time": "אחר התפילה",
    "detail": "ע״י הרה״ג שמואל דוד סאקס שליט״א, דומ״ץ • בעזרת נשים",
    "week": "every",
-   "skip": {
-    "2026-11-28": "cancel"
-   }
+   "skip": {}
   },
   {
    "when": "morning",
@@ -316,9 +317,7 @@
    "time": "8:45",
    "detail": "ע״י הרה״ג שמואל דוד סאקס שליט״א, דומ״ץ • בהיכל ביהמ״ד",
    "week": "every",
-   "skip": {
-    "2026-11-28": "cancel"
-   }
+   "skip": {}
   },
   {
    "when": "motzash",

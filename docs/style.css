@@ -1121,7 +1121,7 @@ html.lobby, html.lobby body { height: 100%; overflow: hidden; }
 #app.display .aclock.brass.gh .ol .hand.in{ display: none; }
 #app.display .aclock.brass.gh .ol .hand.hour:not(.in), #app.display .aclock.brass.gh .ol .hand.minute:not(.in){ stroke: #8f6b1e; opacity: .4; }
 /* gold numbers and marks (.goldnums): deep brass lit from above, with a light edge and a shadow so they stand off the face */
-#app.display .aclock.brass.goldnums .nums text{ fill: url(#ac-num); }
+#app.display .aclock.brass.goldnums .nums text{ fill: url(#ac-num); font-size: 19.6px; } /* gold on gold has less contrast than dark, so the gold numbers are a tenth larger */
 #app.display .aclock.brass.goldnums .nums{ filter: drop-shadow(-.2px -.25px 0 rgba(255, 247, 218, .6)) drop-shadow(.35px .65px .35px rgba(40, 27, 4, .5)); }
 #app.display .aclock.brass.goldnums .tick{ stroke: #7a5c1e; }
 #app.display .aclock.brass.goldnums .tick.major{ stroke: url(#ac-tk); }
