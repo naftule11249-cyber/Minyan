@@ -180,7 +180,7 @@
  ],
  "smsNumber": "+1 929 828 7677",
  "remoteConfigUrl": "",
- "savedAt": 1795967387449,
+ "savedAt": 1795967612360,
  "siteUrl": "https://minyan.cascadeshul.org/",
  "logo": "",
  "wallLogo": "logo-name.png",
@@ -247,7 +247,7 @@
    }
   }
  },
- "nextPanel": false,
+ "nextPanel": true,
  "nextHold": 0,
  "nextMark": 0,
  "pageSeconds": 8,
