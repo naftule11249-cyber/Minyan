@@ -1114,13 +1114,14 @@ html.lobby, html.lobby body { height: 100%; overflow: hidden; }
 #app.display .aclock.brass .hands{ filter: drop-shadow(1.2px 2.3px 1.5px rgba(40, 27, 4, .46)); }
 #app.display .aclock.brass .cap{ fill: url(#ac-cap); stroke: #4d370b; stroke-width: .6; }
 /* brass hands (.gh): a rounded bar of brass over each dark hand, shaded across its width. Over the readout the hand is the same bar a step
-   lighter, with no outline - still plainly a hand, so the hands can be read there too - and the written time stands on top of it
-   (dark figures on mid brass read well; a light rim round the figures was tried and hid the hands). */
+   lighter, with no outline - still plainly a hand, so the hands can be read there too - and the written time stands on top of it,
+   each figure in a thin light rim (.dig below) so it reads across the hand. A wide rim hides the hands; keep it thin. */
 #app.display .aclock.brass.gh .hand.gi{ display: block; }
 #app.display .aclock.brass.gh .hands .hand.hour:not(.gi), #app.display .aclock.brass.gh .hands .hand.minute:not(.gi){ stroke: #6a4e14; }
 #app.display .aclock.brass.gh .hands .hand.hour.gi{ stroke: url(#ac-hh); }
 #app.display .aclock.brass.gh .hands .hand.minute.gi{ stroke: url(#ac-mh); }
 #app.display .aclock.brass .hl-a{ stop-color: #7d5f1f; } #app.display .aclock.brass .hl-b{ stop-color: #ae8c3d; } #app.display .aclock.brass .hl-c{ stop-color: #dabd6c; }
+#app.display .aclock.brass.gh .dig{ paint-order: stroke; stroke: #f8f3e6; stroke-width: 1.15px; stroke-linejoin: round; } /* a thin rim of the box's ivory round every figure: where a hand passes under the time, the figures still stand clear of it */
 #app.display .aclock.brass.gh .ol .hand.in{ display: none; }
 #app.display .aclock.brass.gh .ol .hand.hour:not(.in){ stroke: url(#ac-hhl); }
 #app.display .aclock.brass.gh .ol .hand.minute:not(.in){ stroke: url(#ac-mhl); }
