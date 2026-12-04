@@ -136,7 +136,7 @@ var MinyanEdit = (function () {
     var sched = engine.scheduleFor(rd), iso = MinyanEngine.isoDate(rd), info = sched.info;
     var dayWord = rd === todayRd ? L.today : rd === todayRd + 1 ? L.tomorrow : (lang === 'yi' ? YI_DAYS : EN_DAYS)[info.dow];
     function tName(x) { return lang === 'en' && EN_TEFILLA[x.id] ? EN_TEFILLA[x.id] : x.name; }
-    function listOf(x) { return (sched.byTefilla[x.id] || []).map(function (e) { return { start: e.start, room: e.room || '', note: e.note || '' }; }); }
+    function listOf(x) { return (sched.byTefilla[x.id] || []).map(function (e) { return { start: e.start, room: e.room || '', note: e.note || '', big: !!e.big }; }); }
     function describe(x, e) { return tName(x) + ' ' + engine.fmtTime(e.start) + (e.room ? ' ' + e.room : ''); }
     /* the room: one of the shul's rooms (General → Rooms, and any room in that day's lists), by its name or the start of it */
     var room = coded;
@@ -204,7 +204,7 @@ var MinyanEdit = (function () {
       undo: { iso: iso, rd: rd, tefilla: target.id, op: op, summary: summary, at: nowMs } };
   }
 
-  function lineOf(list) { return list.length ? list.slice().sort(function (p, q) { return p.start - q.start; }).map(function (e) { return hhmm(e.start) + (e.room ? ' ' + e.room : '') + (e.note ? ' // ' + e.note : ''); }).join('\n') : '# בוטל להיום'; }
+  function lineOf(list) { return list.length ? list.slice().sort(function (p, q) { return p.start - q.start; }).map(function (e) { return hhmm(e.start) + (e.room ? ' ' + e.room : '') + (e.big ? ' big' : '') + (e.note ? ' // ' + e.note : ''); }).join('\n') : '# בוטל להיום'; }
   function sameList(p, q) { var k = function (l) { return l.map(function (e) { return e.start + '|' + (e.room || ''); }).sort().join(','); }; return k(p) === k(q); }
   /* Write a tefilla's list for one day, exactly as the This week tab does: the day gets a one-date schedule holding that tefilla's
      list. When the list is the regular one again (a change taken back), the line goes, and with the last line the day's own schedule. */
@@ -230,7 +230,7 @@ var MinyanEdit = (function () {
     var engine = MinyanEngine(cfg), now = nowMs || Date.now(), todayRd = Cal.nowInTz(now, engine.loc().tz).rd, rd = rec.rd;
     var tf = engine.tefillos().filter(function (t) { return t.id === rec.tefilla; })[0];
     if (!tf || rd < todayRd) return { reply: L.noUndo };
-    var list = (engine.scheduleFor(rd).byTefilla[tf.id] || []).map(function (e) { return { start: e.start, room: e.room || '', note: e.note || '' }; }), op = rec.op, i;
+    var list = (engine.scheduleFor(rd).byTefilla[tf.id] || []).map(function (e) { return { start: e.start, room: e.room || '', note: e.note || '', big: !!e.big }; }), op = rec.op, i;
     function at(x) { for (var k = 0; k < list.length; k++) if (list[k].start === x.start && list[k].room === (x.room || '')) return k; return -1; }
     if (op.kind === 'add') { i = at(op.now); if (i < 0) return { reply: L.noUndo }; list.splice(i, 1); }
     else if (op.kind === 'cancel') { if (at(op.was) >= 0) return { reply: L.noUndo }; for (i = 0; i <= (op.twins || 0); i++) list.push({ start: op.was.start, room: op.was.room || '', note: op.was.note || '' }); }

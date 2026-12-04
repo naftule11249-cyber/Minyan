@@ -507,7 +507,7 @@
         var past = onBoard ? list.filter(function (e) { return entryState(e, now, up) === 'past'; }) : [], hidden = onBoard && !ui.showPast && past.length > KEEP_PAST && past.length < list.length ? past.slice(0, past.length - KEEP_PAST) : [], fold = hidden.length > 0; /* the last three past minyanim stay, dimmed */
         if (fold) sec.appendChild(el('button', { type: 'button', class: 'btn small foldbtn', text: S().showEarlier + ' (' + hidden.length + ')', onclick: function () { ui.showPast = true; render(); } }));
         list.forEach(function (e) {
-          var st = entryState(e, now, up), cls = 'tile' + (st ? ' ' + st : '') + (t.kind === 'event' ? ' event' : '');
+          var st = entryState(e, now, up), cls = 'tile' + (st ? ' ' + st : '') + (t.kind === 'event' ? ' event' : '') + (e.big ? ' big' : '');
           if (fold && hidden.indexOf(e) >= 0) return;
           var tile = el('div', { class: cls }, [
             el('div', { class: 'room', text: e.room || t.name }),
@@ -656,7 +656,7 @@
     return keyMs(e) - now <= +m * 60000;
   }
   function wallTile(e, t, st, mark) {
-    return el('div', { class: 'tile' + (st ? ' ' + st : '') + (mark ? ' marked' : '') + (t.kind === 'event' ? ' event' : '') }, [
+    return el('div', { class: 'tile' + (st ? ' ' + st : '') + (mark ? ' marked' : '') + (t.kind === 'event' ? ' event' : '') + (e.big ? ' big' : '') }, [
       el('div', { class: 'room', text: e.room || t.name }),
       bigIsMilestone(t) ? el('div', { class: 'ms num pre', text: startLabel(t) + ' ' + fmtTime(e.start) }) : null,
       el('div', { class: 'time num', text: fmtTime(bigIsMilestone(t) ? e.milestone : e.start) }),
@@ -814,7 +814,7 @@
       x.list.forEach(function (e) {
         var st = entryState(e, now, up);
         if (fold && hidden.indexOf(e) >= 0) return;
-        var big = bigIsMilestone(t), row = el('div', { class: 'row' + (st ? ' ' + st : '') + (t.kind === 'event' ? ' event' : '') }, [
+        var big = bigIsMilestone(t), row = el('div', { class: 'row' + (st ? ' ' + st : '') + (t.kind === 'event' ? ' event' : '') + (e.big ? ' big' : '') }, [
           el('div', { class: 'rtime' }, [el('span', { class: 'time num', text: fmtTime(big ? e.milestone : e.start) }), t.milestone ? el('span', { class: 'ms num', text: big ? startLabel(t) + ' ' + fmtTime(e.start) : t.milestone + ' ' + fmtTime(e.milestone) }) : null]),
           el('div', { class: 'rroom' }, [el('span', { class: 'room', text: e.room || t.name }), e.note ? el('span', { class: 'note', text: e.note }) : null]),
           st === 'next' ? el('span', { class: 'badge next', text: S().badgeNext }) : st === 'now' ? el('span', { class: 'badge now', text: S().badgeNow }) : null]);
@@ -1725,9 +1725,9 @@
           var span = p.spec.every * Math.max(0, (p.spec.count || 1) - 1);
           en = st.kind === 'fixed' ? { kind: 'fixed', time: hhmm(p.spec.start.min + span), off: 0, round: false } : { kind: st.kind, time: '', off: st.off + span, round: false };
         }
-        return { series: true, every: p.spec.every, start: st, endMode: 'to', end: en, rooms: p.rooms.join(', '), byClock: !!p.byClock, note: p.note, cond: condOf(p), disabled: off };
+        return { series: true, every: p.spec.every, start: st, endMode: 'to', end: en, rooms: p.rooms.join(', '), byClock: !!p.byClock, note: p.note, cond: condOf(p), disabled: off, big: !!p.big };
       }
-      var r = specToRow(p.spec); r.room = p.room; r.note = p.note; r.cond = condOf(p); r.disabled = off;
+      var r = specToRow(p.spec); r.room = p.room; r.note = p.note; r.cond = condOf(p); r.disabled = off; r.big = !!p.big;
       return r;
     }
     /* the row's "show only" condition: {op: 'until'|'after', zman, off} or null */
@@ -1738,8 +1738,8 @@
     function rowToLine(r, clean) {
       var pre = r.disabled && !clean ? '#off ' : '';
       if (r.raw != null) return r.comment ? r.raw : pre + r.raw;
-      if (r.series) return pre + 'every ' + (r.every || 10) + ' from ' + tokOf(r.start) + ' to ' + tokOf(r.end) + (r.rooms ? ' rooms ' + r.rooms + (r.byClock ? ' @clock' : '') : '') + condTok(r) + (r.note ? ' // ' + r.note : '');
-      return pre + tokOf(r) + (r.room ? ' ' + r.room : '') + condTok(r) + (r.note ? ' // ' + r.note : '');
+      if (r.series) return pre + 'every ' + (r.every || 10) + ' from ' + tokOf(r.start) + ' to ' + tokOf(r.end) + (r.rooms ? ' rooms ' + r.rooms + (r.byClock ? ' @clock' : '') : '') + condTok(r) + (r.big ? ' big' : '') + (r.note ? ' // ' + r.note : '');
+      return pre + tokOf(r) + (r.room ? ' ' + r.room : '') + condTok(r) + (r.big ? ' big' : '') + (r.note ? ' // ' + r.note : '');
     }
     var roomsList = el('datalist', { id: 'rooms-list' }), knownRooms = [];
     function refreshRooms() {
@@ -1848,6 +1848,12 @@
         op.addEventListener('change', mark); mark();
         return box;
       }
+      /* "Big": a big minyan (the big shul, a crowd) gets a bigger box on the screen */
+      function bigBox(r) {
+        var cb = el('input', { type: 'checkbox', 'aria-label': 'Big minyan' }); cb.checked = !!r.big;
+        cb.addEventListener('change', function () { r.big = cb.checked; sync(); });
+        return el('label', { class: 'bigchk', title: 'A bigger box on the screen' }, [cb, ' Big']);
+      }
       function renderRow(r) {
         var row = el('div', { class: 'mrow' + (r.series ? ' series' : '') + (r.disabled ? ' off' : '') + (r.comment ? ' note-line' : '') });
         var del = el('button', { type: 'button', class: 'btn small danger icon', text: '✕', title: 'Remove', 'aria-label': 'Remove', onclick: function () { rows.splice(rows.indexOf(r), 1); row.remove(); sync(); } });
@@ -1907,14 +1913,14 @@
             el('span', { class: 'k', text: 'This run starts by a zman, so without this the rooms shift as the zman moves.' })]);
           function clockSync() { clockRow.hidden = !(r.byClock || (r.start && r.start.kind !== 'fixed')); }
           clockSync(); row.appendChild(clockRow);
-          row.appendChild(el('div', { class: 'mrow-l' }, [note]));
+          row.appendChild(el('div', { class: 'mrow-l' }, [note, bigBox(r)]));
           row.appendChild(condWidget(r, changed));
         } else {
           var room = roomPicker(function () { return r.room; }, function (v) { r.room = v; sync(); }, 'Room');
           /* one minyan, one line where there is the width: its time, how the time is set, room and note, when it shows, On and ✕ */
           row.classList.add('flat');
           row.appendChild(el('div', { class: 'mrow-l mrow-t' }, timeWidget(r, changed)));
-          row.appendChild(el('div', { class: 'mrow-l mrow-p' }, room.concat([note])));
+          row.appendChild(el('div', { class: 'mrow-l mrow-p' }, room.concat([note, bigBox(r)])));
           row.appendChild(condWidget(r, changed));
         }
         paintPv();
@@ -2079,7 +2085,7 @@
       });
       infoUpdaters.forEach(function (f) { try { f(); } catch (e) {} });
     }
-    function showType(key) { Cal.DAY_TYPES.forEach(function (t) { typePages[t[0]].page.hidden = t[0] !== key; typePages[t[0]].button.setAttribute('aria-selected', String(t[0] === key)); }); }
+    function showType(key) { if (!typePages[key]) key = 'weekday'; ui.schedType = key; /* the kind of day looked at stays after a save */ Cal.DAY_TYPES.forEach(function (t) { typePages[t[0]].page.hidden = t[0] !== key; typePages[t[0]].button.setAttribute('aria-selected', String(t[0] === key)); }); }
     refreshRooms();
     if (!fRooms.value.trim()) fRooms.value = knownRooms.join(', ');
     paintRoomsEditor(); roomsChanged();
@@ -3374,12 +3380,12 @@
     function parseHHMM(v) { var m = /^(\d{2}):(\d{2})$/.exec(v || ''); return m ? +m[1] * 60 + +m[2] : null; }
     function shortDate(rd) { var g = Cal.gregFromRD(rd); return (d.dateFormat || cfg.dateFormat) === 'dmy' ? g.d + '.' + g.m : g.m + '/' + g.d; }
     function dayState(rd) { var iso = MinyanEngine.isoDate(rd); if (!quickDays[iso]) quickDays[iso] = { rd: rd, iso: iso, sched: scheduleFor(rd), quick: {} }; return quickDays[iso]; }
-    function dayList(st, tf) { return st.quick[tf.id] || (st.sched.byTefilla[tf.id] || []).map(function (e) { return { start: e.start, room: e.room, note: e.note }; }); }
-    function touch(st, tf) { if (!st.quick[tf.id]) st.quick[tf.id] = dayList(st, tf).map(function (x) { return { start: x.start, room: x.room, note: x.note }; }); return st.quick[tf.id]; }
+    function dayList(st, tf) { return st.quick[tf.id] || (st.sched.byTefilla[tf.id] || []).map(function (e) { return { start: e.start, room: e.room, note: e.note, big: !!e.big }; }); }
+    function touch(st, tf) { if (!st.quick[tf.id]) st.quick[tf.id] = dayList(st, tf).map(function (x) { return { start: x.start, room: x.room, note: x.note, big: !!x.big }; }); return st.quick[tf.id]; }
     function quickLines(st, tf) {
       var list = st.quick[tf.id]; if (!list) return null;
       if (!list.length) return '# בוטל להיום'; /* a comment line: the special schedule applies, with no minyanim */
-      return list.slice().sort(function (a, b) { return a.start - b.start; }).map(function (x) { return hhmm(x.start) + (x.room ? ' ' + x.room : '') + (x.note ? ' // ' + x.note : ''); }).join('\n');
+      return list.slice().sort(function (a, b) { return a.start - b.start; }).map(function (x) { return hhmm(x.start) + (x.room ? ' ' + x.room : '') + (x.big ? ' big' : '') + (x.note ? ' // ' + x.note : ''); }).join('\n');
     }
     function dayName(rd) { return rd === todayRd ? 'Today' : rd === todayRd + 1 ? 'Tomorrow' : Cal.DAY_NAMES[dayState(rd).sched.info.dow]; }
     function renderToday() {
@@ -3405,6 +3411,7 @@
           t.addEventListener('change', function () { var m = parseHHMM(t.value); if (m == null) return; touch(st, tf)[i].start = m; renderToday(); });
           var roomSel = roomPicker(function () { return (st.quick[tf.id] ? st.quick[tf.id][i] : x).room || ''; }, function (v) { touch(st, tf)[i].room = v; }, 'Room'); /* change the room for that day */
           box.appendChild(el('div', { class: 'mrow-l today-row' }, [t].concat(roomSel, [x.note ? el('span', { class: 'hint', text: x.note }) : null,
+            (function () { var cb = el('input', { type: 'checkbox', 'aria-label': 'Big minyan' }); cb.checked = !!x.big; cb.addEventListener('change', function () { touch(st, tf)[i].big = cb.checked; setDirty(true); }); return el('label', { class: 'bigchk', title: 'A bigger box on the screen, that day' }, [cb, ' Big']); })(),
             el('button', { type: 'button', class: 'btn small danger', text: 'Cancel', title: 'No such minyan that day', onclick: function () { touch(st, tf).splice(i, 1); renderToday(); } })])));
         });
         if (!list.length) box.appendChild(el('div', { class: 'hint', text: 'No ' + tf.name + ' minyanim ' + (isToday ? 'today' : 'that day') + '.' }));
@@ -3926,7 +3933,7 @@
     if (qcFabEl) { panel.appendChild(qcPanelEl); panel.appendChild(qcFabEl); }
     overlay(panel);
     refreshPubBar();
-    selectTab(draft && ui.adminTab && pages[ui.adminTab] ? ui.adminTab : 'home'); showType('weekday'); markTabs();
+    selectTab(draft && ui.adminTab && pages[ui.adminTab] ? ui.adminTab : 'home'); showType(ui.schedType || 'weekday'); markTabs();
     setDirty(!!ui.adminDirty);
     var bottomSave = main.lastChild.lastChild;
     bottomSave.addEventListener('click', function () { saveBtn.click(); });
