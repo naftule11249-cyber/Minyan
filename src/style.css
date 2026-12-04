@@ -1411,9 +1411,9 @@ html.lobby .shabbos-z li { padding: .45em 0; }
 
 /* a big minyan: its box takes two places in the row, the time larger */
 .bigchk { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-weight: 600; font-size: .95rem; cursor: pointer; }
-#app.display .wall .grid > .tile.big { flex: 2 1 17rem; max-width: 22.4rem; }
-#app.display .wall .tile.big .time { font-size: 1.45em; }
+#app.display .wall .grid > .tile.big { flex: 1 1 100%; max-width: none; } /* a line of its own, the width of the frame */
+#app.display .wall .tile.big .time { font-size: 1.6em; }
 #app.display .wall .tile.big .room { font-size: 1.2em; }
-.grid > .tile.big { grid-column: span 2; }
+.grid > .tile.big { grid-column: 1 / -1; }
 .tile.big .time { font-size: 1.35em; }
 .row.big { font-size: 1.12em; font-weight: 700; } .row.big .time { font-size: 1.25em; }
