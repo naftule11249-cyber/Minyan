@@ -184,7 +184,7 @@
  ],
  "smsNumber": "+1 929 828 7677",
  "remoteConfigUrl": "",
- "savedAt": 1796370163457,
+ "savedAt": 1796404024028,
  "siteUrl": "https://minyan.cascadeshul.org/",
  "logo": "",
  "wallLogo": "logo-name.png",
@@ -1327,6 +1327,12 @@
    "title": "שיעורי תורה לכבוד ימי החנוכה",
    "from": "2026-11-27T12:00",
    "until": "2026-11-28T17:43"
+  },
+  {
+   "src": "posters/chanukah-drashos-5787.jpg",
+   "title": "דרשות הכנה להדלקת נרות חנוכה",
+   "from": "2026-12-04T12:00",
+   "until": "2026-12-05T17:41"
   }
  ],
  "wallClockFrame": "fine"
