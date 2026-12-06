@@ -521,7 +521,7 @@
         var past = onBoard ? list.filter(function (e) { return entryState(e, now, up) === 'past'; }) : [], hidden = onBoard && !ui.showPast && past.length > KEEP_PAST && past.length < list.length ? past.slice(0, past.length - KEEP_PAST) : [], fold = hidden.length > 0; /* the last three past minyanim stay, dimmed */
         if (fold) sec.appendChild(el('button', { type: 'button', class: 'btn small foldbtn', text: S().showEarlier + ' (' + hidden.length + ')', onclick: function () { ui.showPast = true; render(); } }));
         list.forEach(function (e) {
-          var st = entryState(e, now, up), cls = 'tile' + (st ? ' ' + st : '') + (t.kind === 'event' ? ' event' : '') + (e.big ? ' big' : '');
+          var st = entryState(e, now, up), cls = 'tile' + (st ? ' ' + st : '') + (t.kind === 'event' ? ' event' : '') + (e.big ? ' big' : '') + (e.gold ? ' gold' : '');
           if (fold && hidden.indexOf(e) >= 0) return;
           var tile = el('div', { class: cls }, [
             el('div', { class: 'room', text: e.room || t.name }),
@@ -670,7 +670,7 @@
     return keyMs(e) - now <= +m * 60000;
   }
   function wallTile(e, t, st, mark) {
-    return el('div', { class: 'tile' + (st ? ' ' + st : '') + (mark ? ' marked' : '') + (t.kind === 'event' ? ' event' : '') + (e.big ? ' big' : '') }, [
+    return el('div', { class: 'tile' + (st ? ' ' + st : '') + (mark ? ' marked' : '') + (t.kind === 'event' ? ' event' : '') + (e.big ? ' big' : '') + (e.gold ? ' gold' : '') }, [
       el('div', { class: 'room', text: e.room || t.name }),
       bigIsMilestone(t) ? el('div', { class: 'ms num pre', text: startLabel(t) + ' ' + fmtTime(e.start) }) : null,
       el('div', { class: 'time num', text: fmtTime(bigIsMilestone(t) ? e.milestone : e.start) }),
@@ -830,7 +830,7 @@
       x.list.forEach(function (e) {
         var st = entryState(e, now, up);
         if (fold && hidden.indexOf(e) >= 0) return;
-        var big = bigIsMilestone(t), row = el('div', { class: 'row' + (st ? ' ' + st : '') + (t.kind === 'event' ? ' event' : '') + (e.big ? ' big' : '') }, [
+        var big = bigIsMilestone(t), row = el('div', { class: 'row' + (st ? ' ' + st : '') + (t.kind === 'event' ? ' event' : '') + (e.big ? ' big' : '') + (e.gold ? ' gold' : '') }, [
           el('div', { class: 'rtime' }, [el('span', { class: 'time num', text: fmtTime(big ? e.milestone : e.start) }), t.milestone ? el('span', { class: 'ms num', text: big ? startLabel(t) + ' ' + fmtTime(e.start) : t.milestone + ' ' + fmtTime(e.milestone) }) : null]),
           el('div', { class: 'rroom' }, [el('span', { class: 'room', text: e.room || t.name }), e.note ? el('span', { class: 'note', text: e.note }) : null]),
           st === 'next' ? el('span', { class: 'badge next', text: S().badgeNext }) : st === 'now' ? el('span', { class: 'badge now', text: S().badgeNow }) : null]);
@@ -1741,9 +1741,9 @@
           var span = p.spec.every * Math.max(0, (p.spec.count || 1) - 1);
           en = st.kind === 'fixed' ? { kind: 'fixed', time: hhmm(p.spec.start.min + span), off: 0, round: false } : { kind: st.kind, time: '', off: st.off + span, round: false };
         }
-        return { series: true, every: p.spec.every, start: st, endMode: 'to', end: en, rooms: p.rooms.join(', '), byClock: !!p.byClock, note: p.note, cond: condOf(p), disabled: off, big: !!p.big };
+        return { series: true, every: p.spec.every, start: st, endMode: 'to', end: en, rooms: p.rooms.join(', '), byClock: !!p.byClock, note: p.note, cond: condOf(p), disabled: off, big: !!p.big, gold: !!p.gold };
       }
-      var r = specToRow(p.spec); r.room = p.room; r.note = p.note; r.cond = condOf(p); r.disabled = off; r.big = !!p.big;
+      var r = specToRow(p.spec); r.room = p.room; r.note = p.note; r.cond = condOf(p); r.disabled = off; r.big = !!p.big; r.gold = !!p.gold;
       return r;
     }
     /* the row's "show only" condition: {op: 'until'|'after', zman, off} or null */
@@ -1754,8 +1754,8 @@
     function rowToLine(r, clean) {
       var pre = r.disabled && !clean ? '#off ' : '';
       if (r.raw != null) return r.comment ? r.raw : pre + r.raw;
-      if (r.series) return pre + 'every ' + (r.every || 10) + ' from ' + tokOf(r.start) + ' to ' + tokOf(r.end) + (r.rooms ? ' rooms ' + r.rooms + (r.byClock ? ' @clock' : '') : '') + condTok(r) + (r.big ? ' big' : '') + (r.note ? ' // ' + r.note : '');
-      return pre + tokOf(r) + (r.room ? ' ' + r.room : '') + condTok(r) + (r.big ? ' big' : '') + (r.note ? ' // ' + r.note : '');
+      if (r.series) return pre + 'every ' + (r.every || 10) + ' from ' + tokOf(r.start) + ' to ' + tokOf(r.end) + (r.rooms ? ' rooms ' + r.rooms + (r.byClock ? ' @clock' : '') : '') + condTok(r) + (r.big ? ' big' : '') + (r.gold ? ' gold' : '') + (r.note ? ' // ' + r.note : '');
+      return pre + tokOf(r) + (r.room ? ' ' + r.room : '') + condTok(r) + (r.big ? ' big' : '') + (r.gold ? ' gold' : '') + (r.note ? ' // ' + r.note : '');
     }
     var roomsList = el('datalist', { id: 'rooms-list' }), knownRooms = [];
     function refreshRooms() {
@@ -1870,6 +1870,12 @@
         cb.addEventListener('change', function () { r.big = cb.checked; sync(); });
         return el('label', { class: 'bigchk', title: 'A bigger box on the screen' }, [cb, ' Big']);
       }
+      /* "Gold": a minyan of its own kind (מנין במתינות) keeps its tile among the others, in gold, its note in larger letters */
+      function goldBox(r) {
+        var cb = el('input', { type: 'checkbox', 'aria-label': 'Gold tile' }); cb.checked = !!r.gold;
+        cb.addEventListener('change', function () { r.gold = cb.checked; sync(); });
+        return el('label', { class: 'bigchk', title: 'A gold tile, its note in larger letters' }, [cb, ' Gold']);
+      }
       function renderRow(r) {
         var row = el('div', { class: 'mrow' + (r.series ? ' series' : '') + (r.disabled ? ' off' : '') + (r.comment ? ' note-line' : '') });
         var del = el('button', { type: 'button', class: 'btn small danger icon', text: '✕', title: 'Remove', 'aria-label': 'Remove', onclick: function () { rows.splice(rows.indexOf(r), 1); row.remove(); sync(); } });
@@ -1929,14 +1935,14 @@
             el('span', { class: 'k', text: 'This run starts by a zman, so without this the rooms shift as the zman moves.' })]);
           function clockSync() { clockRow.hidden = !(r.byClock || (r.start && r.start.kind !== 'fixed')); }
           clockSync(); row.appendChild(clockRow);
-          row.appendChild(el('div', { class: 'mrow-l' }, [note, bigBox(r)]));
+          row.appendChild(el('div', { class: 'mrow-l' }, [note, bigBox(r), goldBox(r)]));
           row.appendChild(condWidget(r, changed));
         } else {
           var room = roomPicker(function () { return r.room; }, function (v) { r.room = v; sync(); }, 'Room');
           /* one minyan, one line where there is the width: its time, how the time is set, room and note, when it shows, On and ✕ */
           row.classList.add('flat');
           row.appendChild(el('div', { class: 'mrow-l mrow-t' }, timeWidget(r, changed)));
-          row.appendChild(el('div', { class: 'mrow-l mrow-p' }, room.concat([note, bigBox(r)])));
+          row.appendChild(el('div', { class: 'mrow-l mrow-p' }, room.concat([note, bigBox(r), goldBox(r)])));
           row.appendChild(condWidget(r, changed));
         }
         paintPv();

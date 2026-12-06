@@ -109,6 +109,10 @@ main { max-width: 1120px; margin: 0 auto; padding-block: 20px 40px; padding-left
 .tile .ms, .tile .note { color: var(--tile-ink); } /* not the next-minyan panel's muted grey, which the .next class would otherwise hand to the next tile */
 .tile .ms { font-size: .75rem; opacity: .85; margin-top: 2px; }
 .tile .note { font-size: .72rem; opacity: .85; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* "gold" on a schedule line: a minyan of its own kind keeps its tile among the others, in gold, its note in larger letters */
+.tile.gold:not(.next):not(.prev) { background: linear-gradient(180deg, #a98840, #80632a); color: #fffaf0; }
+.tile.gold .note { font-size: .88rem; font-weight: 700; opacity: 1; }
+.row.gold .note { font-size: .9rem; font-weight: 700; color: #8a6920; }
 .tile.past { opacity: .42; filter: saturate(.4); }
 .tile.next { background: linear-gradient(180deg, var(--next), var(--next-2)); box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px var(--next); }
 .tile.event { background: linear-gradient(180deg, var(--band-2), var(--band)); }
@@ -984,6 +988,8 @@ html.lobby, html.lobby body { height: 100%; overflow: hidden; }
 #app.display .wall .tile .time{ font-size: 2.1rem; }
 #app.display .wall .tile .ms{ font-size: .85rem; }
 #app.display .wall .tile .note{ font-size: .85rem; }
+#app.display .wall .tile.gold:not(.next):not(.prev){ background: linear-gradient(180deg, #a98840, #80632a); color: #fffaf0; }
+#app.display .wall .tile.gold .note{ font-size: 1.08rem; font-weight: 700; line-height: 1.2; margin-top: .1rem; }
 #app.display .wall .tile .mark { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); white-space: nowrap; background: var(--panel); border: 1px solid var(--gold); border-top: 0;
   color: var(--accent); font-size: .78rem; line-height: 1.15; font-weight: 700; padding: 0 .55rem .1rem; border-radius: 0 0 .5rem .5rem; } /* a tab growing out of the tile's own bottom edge, so it belongs to that tile and the tile stays the size of the rest */
 #app.display .wall .tile.next { background: var(--w-nextBg, linear-gradient(180deg, var(--live), var(--live-2))); color: var(--w-nextInk, #fff); }
