@@ -989,7 +989,8 @@ html.lobby, html.lobby body { height: 100%; overflow: hidden; }
 #app.display .wall .tile .ms{ font-size: .85rem; }
 #app.display .wall .tile .note{ font-size: .85rem; }
 #app.display .wall .tile.gold:not(.next):not(.prev){ background: linear-gradient(180deg, #a98840, #80632a); color: #fffaf0; }
-#app.display .wall .tile.gold .note{ font-size: 1.08rem; font-weight: 700; line-height: 1.2; margin-top: .1rem; }
+/* its words stand as a label along the foot of the tile: large, light on a dark band, the width of the tile */
+#app.display .wall .grid > .tile.gold .note{ font-size: 1.3rem; font-weight: 800; line-height: 1.25; margin: .3rem -.3rem -.35rem; padding: .12rem .15rem .2rem; border-radius: 0 0 .5rem .5rem; background: rgba(40, 24, 6, .72); color: #fff6d8; opacity: 1; }
 #app.display .wall .tile .mark { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); white-space: nowrap; background: var(--panel); border: 1px solid var(--gold); border-top: 0;
   color: var(--accent); font-size: .78rem; line-height: 1.15; font-weight: 700; padding: 0 .55rem .1rem; border-radius: 0 0 .5rem .5rem; } /* a tab growing out of the tile's own bottom edge, so it belongs to that tile and the tile stays the size of the rest */
 #app.display .wall .tile.next { background: var(--w-nextBg, linear-gradient(180deg, var(--live), var(--live-2))); color: var(--w-nextInk, #fff); }
