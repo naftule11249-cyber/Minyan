@@ -1430,6 +1430,7 @@ html.lobby .shabbos-z li { padding: .45em 0; }
 @media (max-width: 640px) { .pedit { grid-template-columns: minmax(0, 1fr); } .pthumb.big { width: 160px; } .pcard { grid-template-columns: 80px minmax(0, 1fr); } }
 
 /* a big minyan: its box takes two places in the row, the time larger */
+.bigchk .msown { width: 4.6rem; min-width: 0; padding: 4px 6px; }
 .bigchk { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-weight: 600; font-size: .95rem; cursor: pointer; }
 #app.display .wall .grid > .tile.big { flex: 1 1 100%; max-width: none; } /* a line of its own, the width of the frame */
 #app.display .wall .tile.big .time { font-size: 1.6em; }

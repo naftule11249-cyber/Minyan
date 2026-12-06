@@ -43,9 +43,10 @@ var MinyanEngine = (function () {
     if (i >= 0) { note = s.slice(i + 2).trim(); s = s.slice(0, i).trim(); }
     /* "… big": a big minyan (a big shul, a crowd): a screen gives it a bigger box. The word is the last on the line, before any note. */
     /* "… gold": a minyan of its own kind (מנין במתינות): its tile keeps its place and size among the others, in gold, and its note
-       stands in larger letters. Either word, or both, at the end of the line. */
-    var big = false, gold = false, bg;
-    while ((bg = /^(.*\S)\s+(big|גרויס|gold|גאלד)$/i.exec(s))) { if (/^(big|גרויס)$/i.test(bg[2])) big = true; else gold = true; s = bg[1]; }
+       stands in larger letters. "… +15": this one minyan's second time (הודו) is 15 minutes after its start, whatever the tefilla's
+       usual is (a slow minyan). Any of them, in any order, at the end of the line. */
+    var big = false, gold = false, msOff = null, bg;
+    while ((bg = /^(.*\S)\s+(big|גרויס|gold|גאלד|\+\d{1,3})$/i.exec(s))) { if (bg[2].charAt(0) === '+') msOff = +bg[2].slice(1); else if (/^(big|גרויס)$/i.test(bg[2])) big = true; else gold = true; s = bg[1]; }
     var cond = null, cm = /^(.*?)\s+(until|after|עד|אחרי)\s+(\S+)$/i.exec(s);
     if (cm) { var cs = parseSpec(cm[3], tefilla); if (cs && cs.kind === 'zman') { cond = { op: /^(until|עד)$/i.test(cm[2]) ? 'until' : 'after', spec: cs }; s = cm[1].trim(); } }
     /* "… rooms A, B @clock": the rooms go by the clock, not by the count, so a time has the same room every day though the run starts by a zman */
@@ -56,10 +57,10 @@ var MinyanEngine = (function () {
       var start = parseSpec(m[2], tefilla), end = m[3] ? parseSpec(m[3], tefilla) : null;
       var rooms = (m[5] || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
       var ok = !!start && +m[1] > 0 && (m[3] ? !!end : +m[4] > 0);
-      return { raw: line, tok: s, series: true, spec: ok ? { kind: 'series', every: +m[1], start: start, end: end, count: m[4] ? +m[4] : 0 } : null, room: '', rooms: rooms, byClock: byClock, note: note, cond: cond, big: big, gold: gold };
+      return { raw: line, tok: s, series: true, spec: ok ? { kind: 'series', every: +m[1], start: start, end: end, count: m[4] ? +m[4] : 0 } : null, room: '', rooms: rooms, byClock: byClock, note: note, cond: cond, big: big, gold: gold, msOff: msOff };
     }
     var parts = s.split(/\s*\|\s*|\s+/), tok = parts.shift();
-    return { raw: line, tok: tok, spec: parseSpec(tok, tefilla), room: parts.join(' '), note: note, cond: cond, big: big, gold: gold };
+    return { raw: line, tok: tok, spec: parseSpec(tok, tefilla), room: parts.join(' '), note: note, cond: cond, big: big, gold: gold, msOff: msOff };
   }
 
   function create(cfg) {
@@ -97,7 +98,7 @@ var MinyanEngine = (function () {
     function expand(p, rd, type) { return applyCond(p, expandAll(p, rd, type), rd, type); }
     function expandAll(p, rd, type) {
       if (!p || !p.spec) return [];
-      if (p.spec.kind !== 'series') { var st = resolveMin(p.spec, rd, type); return isNaN(st) ? [] : [{ start: st, room: p.room, note: p.note, big: !!p.big, gold: !!p.gold }]; }
+      if (p.spec.kind !== 'series') { var st = resolveMin(p.spec, rd, type); return isNaN(st) ? [] : [{ start: st, room: p.room, note: p.note, big: !!p.big, gold: !!p.gold, msOff: p.msOff }]; }
       var out = [], start = resolveMin(p.spec.start, rd, type);
       if (isNaN(start)) return out;
       var end = p.spec.end ? resolveMin(p.spec.end, rd, type) : NaN;
@@ -108,7 +109,7 @@ var MinyanEngine = (function () {
       var n = 0, m = start, limit = p.spec.count || 500, rnd = p.spec.start.round || 0, rUp = !!p.spec.start.roundUp, t;
       while (n < limit && n < 500 && (!p.spec.end || m <= end)) {
         t = rnd ? (rUp ? Math.ceil(m / rnd) : Math.floor(m / rnd)) * rnd : m;
-        if (!out.length || out[out.length - 1].start !== t) out.push({ start: t, room: p.rooms.length ? p.rooms[(p.byClock ? Math.floor(t / p.spec.every) : out.length) % p.rooms.length] : '', note: p.note, big: !!p.big, gold: !!p.gold });
+        if (!out.length || out[out.length - 1].start !== t) out.push({ start: t, room: p.rooms.length ? p.rooms[(p.byClock ? Math.floor(t / p.spec.every) : out.length) % p.rooms.length] : '', note: p.note, big: !!p.big, gold: !!p.gold, msOff: p.msOff });
         m += p.spec.every; n++;
       }
       return out;
@@ -232,7 +233,7 @@ var MinyanEngine = (function () {
           /* a repeating line ("every 10 from … to …") marks its minyanim, so a screen can write the run as one line instead of a tile each */
           var run = p && p.spec && p.spec.kind === 'series' && items.length ? { id: t.id + ':' + li, every: p.spec.every, rooms: p.rooms || [], from: items[0].start, to: items[items.length - 1].start, count: items.length } : null;
           items.forEach(function (x) {
-            list.push({ tefilla: t, room: x.room, note: x.note, big: !!x.big, gold: !!x.gold, start: x.start, ms: Cal.epochFromWall(rd, x.start, tz), milestone: x.start + offset, rd: rd, series: run,
+            list.push({ tefilla: t, room: x.room, note: x.note, big: !!x.big, gold: !!x.gold, msOff: x.msOff, start: x.start, ms: Cal.epochFromWall(rd, x.start, tz), milestone: x.start + (x.msOff != null ? x.msOff : offset), rd: rd, series: run,
               zman: p.spec.kind === 'zman' ? p.spec.zman : '', zoff: p.spec.kind === 'zman' ? p.spec.offset : 0 }); /* the zman a single minyan goes by ("minchag", "sunset" …), for a screen that names it */
           });
         });
