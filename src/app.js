@@ -306,7 +306,10 @@
       else if (items.length > 1) { /* the rest of the day shares one frame, each tefilla named above its own tiles */
         var rest = items.slice(1), blocks = [];
         rest.forEach(function (it) { blocks.push(el('div', { class: 'sub', text: it.sub })); blocks = blocks.concat(it.nodes); });
-        colL.appendChild(wallCard(S().minyanim(rest.map(function (it) { return it.t.name; }).join(' ')), blocks));
+        var wline = activeWallLine(now); if (wline) blocks.push(wallLineBox(wline)); /* the day's line, under the last of the minyanim */
+        var restCard = wallCard(S().minyanim(rest.map(function (it) { return it.t.name; }).join(' ')), blocks);
+        if (wline) restCard.classList.add('has-line'); /* its small tiles stand four in a row and its rows a little closer, so the line has its room and the screen keeps its size */
+        colL.appendChild(restCard);
       }
       if (ui.shabbosWin) colL.appendChild(wallCard(shabbosTitle(ui.shabbosWin), [shabbosList(ui.shabbosWin)]));
       if (candlesPanel) colL.appendChild(next); /* the candle-lighting countdown under the Shabbos zmanim */
@@ -436,10 +439,21 @@
     var r = box.getBoundingClientRect(); if (!r.width || !r.height) return;
     img.style.objectFit = r.width / r.height <= img.naturalWidth / img.naturalHeight ? 'cover' : 'contain';
   }
+  function wallAt(v) { var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(v || ''); return m ? Cal.epochFromWall(Cal.rdFromGreg(+m[1], +m[2], +m[3]), +m[4] * 60 + +m[5], loc().tz) : null; } /* "YYYY-MM-DDTHH:MM" in the shul's time */
   function activePoster(now) {
-    var tz = loc().tz;
-    function at(v) { var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(v || ''); return m ? Cal.epochFromWall(Cal.rdFromGreg(+m[1], +m[2], +m[3]), +m[4] * 60 + +m[5], tz) : null; }
-    return (cfg.posters || []).filter(function (p) { var a = at(p.from), b = at(p.until); return p && p.src && p.on !== false && a != null && b != null && now >= a && now < b; })[0] || null;
+    return (cfg.posters || []).filter(function (p) { var a = wallAt(p.from), b = wallAt(p.until); return p && p.src && p.on !== false && a != null && b != null && now >= a && now < b; })[0] || null;
+  }
+  /* A small line of its own under the day's Mincha and Maariv on the hallway screen, for what changes from day to day (who speaks
+     tonight): cfg.wallLines: [{ top, text, sub, foot, from, until, bg }] - a small line of words (the day), the main line under it
+     (the name), a small line under that (his title) and a last one (the hours); from and until are the hours it is up (the shul's
+     time, as a poster's), and bg a picture that lies softly behind the words. The first one whose hours hold is shown. */
+  function activeWallLine(now) {
+    return (cfg.wallLines || []).filter(function (p) { var a = wallAt(p && p.from), b = wallAt(p && p.until); return p && (p.text || p.top || p.sub || p.foot) && p.on !== false && a != null && b != null && now >= a && now < b; })[0] || null;
+  }
+  function wallLineBox(p) {
+    var box = el('div', { class: 'wline' }, [p.top ? el('span', { class: 'wl-top', text: p.top }) : null, p.text ? el('span', { class: 'wl-txt', text: p.text }) : null, p.sub ? el('span', { class: 'wl-sub', text: p.sub }) : null, p.foot ? el('span', { class: 'wl-foot num', text: p.foot }) : null]);
+    if (p.bg && /^[\w\-./]+$/.test(p.bg)) box.style.backgroundImage = 'url("' + p.bg + '")';
+    return box;
   }
   function isPmMinyan(t) { return t.kind !== 'event' && (t.period === 'pm' || t.id === 'mincha' || t.id === 'maariv'); }
   function shabbosTitle(w) { var p = Cal.parshaOfWeek(w.sat, !!cfg.israel), en = S().today === 'Today'; return (en ? 'Shabbos zmanim' : 'זמני שבת קודש') + (p ? (en ? ' – ' : ' – פרשת ') + p : ''); }
@@ -769,6 +783,8 @@
       var a = 0.75, z = 2.8, k2; for (k2 = 0; k2 < 10; k2++) { var m2 = (a + z) / 2; sbl.style.fontSize = m2 + 'em'; if (overflow() <= 1) a = m2; else z = m2; } sbl.style.fontSize = a + 'em'; /* as large as its column lets it be: smaller when room is short, larger when there is room to spare */
       over = overflow();
     }
+    /* the day's line keeps to one line: a long name is set a little smaller rather than broken in two */
+    Array.prototype.forEach.call(main.querySelectorAll('.wline .wl-txt'), function (t) { var f = 1, k; t.style.fontSize = ''; for (k = 0; k < 10 && t.scrollWidth > t.clientWidth + 1; k++) { f *= 0.95; t.style.fontSize = (1.7 * f).toFixed(3) + 'rem'; } });
     if (over <= 1) return;
     /* still too tall: the tallest card pages through its tiles, whole rows at a time */
     Array.prototype.forEach.call(main.children, function (col) {
