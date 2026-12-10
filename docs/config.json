@@ -208,7 +208,7 @@
  ],
  "smsNumber": "+1 929 828 7677",
  "remoteConfigUrl": "",
- "savedAt": 1796862647759,
+ "savedAt": 1796917678027,
  "siteUrl": "https://minyan.cascadeshul.org/",
  "logo": "",
  "wallLogo": "logo-name.png",
@@ -333,6 +333,14 @@
   },
   {
    "when": "morning",
+   "name": "מנין לאמירת כל ספר תהלים",
+   "time": "7:30",
+   "detail": "בהיכל ביהמ״ד",
+   "week": "2026-12-12",
+   "skip": {}
+  },
+  {
+   "when": "morning",
    "name": "תהלים לתשב״ר",
    "time": "8:45",
    "detail": "בחדר דברי יואל",
@@ -354,7 +362,8 @@
    "detail": "למשך חצי שעה",
    "week": "every",
    "skip": {
-    "2027-04-03": "cancel"
+    "2027-04-03": "cancel",
+    "2026-12-12": "cancel"
    }
   },
   {
@@ -363,9 +372,7 @@
    "time": "8:00",
    "detail": "ע״י הרה״ג יואל שווארץ שליט״א, דומ״ץ • בחדר דברי יואל",
    "week": "every",
-   "skip": {
-    "2026-12-12": "cancel"
-   }
+   "skip": {}
   },
   {
    "when": "motzash",
@@ -1354,6 +1361,12 @@
    "title": "דרשות הכנה להדלקת נרות חנוכה",
    "from": "2026-12-04T12:00",
    "until": "2026-12-05T17:41"
+  },
+  {
+   "src": "posters/tehillim-zos-chanukah-5787.jpg",
+   "title": "מנין לאמירת כל ספר תהלים – זאת חנוכה",
+   "from": "2026-12-10T11:00",
+   "until": "2026-12-12T09:30"
   }
  ],
  "wallClockFrame": "fine",
