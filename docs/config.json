@@ -163,6 +163,21 @@
    "logo": "",
    "from": "2026-11-22",
    "to": "2026-11-22"
+  },
+  {
+   "id": "dtvsv6ux",
+   "no": 7,
+   "kind": "month",
+   "title": "פרנס חודש טבת",
+   "titleOwn": "",
+   "lead": "לעילוי נשמת",
+   "name": "חנניה יו״ט ליפא בן יונתן בנימין ע״ה",
+   "body": "יארצייט כ׳ טבת",
+   "size": "big",
+   "sizeOwn": "",
+   "logo": "",
+   "from": "2026-12-11",
+   "to": "2027-01-08"
   }
  ],
  "overrides": [
@@ -208,7 +223,7 @@
  ],
  "smsNumber": "+1 929 828 7677",
  "remoteConfigUrl": "",
- "savedAt": 1796918855304,
+ "savedAt": "2026-12-10T16:29:17.049Z",
  "siteUrl": "https://minyan.cascadeshul.org/",
  "logo": "",
  "wallLogo": "logo-name.png",
