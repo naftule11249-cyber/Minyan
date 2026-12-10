@@ -275,8 +275,8 @@
       else next.appendChild(el('div', { class: 'empty', text: S().noMinyanim }));
     }
     var canTap = canSetReminders(), sw = ui.shabbosWin;
-    /* Friday, from the start of the last שחרית minyan (or חצות, if there is none): candle lighting, counting down, in place of the next minyan */
-    var friFrom = sw ? (function () { var fs = scheduleFor(sw.fri), last = 0; tefillos().forEach(function (t) { if (t.kind !== 'event' && !isPmMinyan(t)) (fs.byTefilla[t.id] || []).forEach(function (e) { if (e.ms > last) last = e.ms; }); }); return last || sw.chatzosMs; })() : 0;
+    /* Friday from 12:00 (or from חצות when that is later, so שחרית has left the screen): candle lighting, counting down, in place of the next minyan */
+    var friFrom = sw ? Math.max(sw.chatzosMs, Cal.epochFromWall(sw.fri, 12 * 60, loc().tz)) : 0;
     if (sw && now >= friFrom && now < sw.candlesMs) {
       var p0 = Cal.parshaOfWeek(sw.sat, !!cfg.israel);
       next = el('section', { class: 'next candles', 'aria-live': 'polite' }, [el('h2', { text: (S().today === 'Today' ? '' : 'זמן ') + zmanName('candles') }),
