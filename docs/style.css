@@ -69,6 +69,7 @@ button { cursor: pointer; }
 .sponsor .frame::before { top: -6px; inset-inline-start: -6px; }
 .sponsor .frame::after { bottom: -6px; inset-inline-end: -6px; }
 .sponsor.sp-big { --sp: 1.45; }
+.sponsor.sp-xl { --sp: 1.8; } /* Biggest: on the hallway screen the clock above gives way for it */
 .sponsor.sp-sm { --sp: .78; --fit: .72; }
 .sponsor.sp-xs { --sp: .6; --fit: .6; }
 .sponsor .t { font-size: calc(1.4rem * var(--sp)); font-size: min(calc(1.4rem * var(--sp)), calc(8.6cqi * var(--fit))); color: var(--accent); letter-spacing: .02em; display: flex; align-items: center; justify-content: center; gap: 10px; }

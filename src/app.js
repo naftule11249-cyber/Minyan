@@ -968,7 +968,7 @@
     var nameEl = nm ? el('div', { class: 'n' }, nameRuns(nm).map(function (r) {
       return el('span', { class: r.small ? 'hon' : 'nm', text: r.text });
     })) : null;
-    return el('section', { class: 'sponsor' + (n.size === 'big' ? ' sp-big' : n.size === 'small' ? ' sp-sm' : n.size === 'tiny' ? ' sp-xs' : '') + (n.kind === 'month' || /פרנס ה?חודש/.test(n.title || '') ? ' sp-gold' : '') + (n.kind === 'day' ? ' sp-day' : '') }, [ /* פרנס החודש stands out in gold */
+    return el('section', { class: 'sponsor' + (n.size === 'huge' ? ' sp-big sp-xl' : n.size === 'big' ? ' sp-big' : n.size === 'small' ? ' sp-sm' : n.size === 'tiny' ? ' sp-xs' : '') + (n.kind === 'month' || /פרנס ה?חודש/.test(n.title || '') ? ' sp-gold' : '') + (n.kind === 'day' ? ' sp-day' : '') }, [ /* פרנס החודש stands out in gold */
       el('div', { class: 'frame' }),
       el('h2', { class: 't', text: n.title || '' }),
       (n.lead || '').trim() ? el('div', { class: 'lead', text: n.lead.trim() }) : null, /* the line that leads into the name: נתנדב לעילוי נשמת and its like */
@@ -2626,7 +2626,7 @@
       [fFromT, fToT].forEach(function (f) { f.addEventListener('change', function () { errDates.textContent = ''; refresh(); changed(); }); });
       var fLead = inp('dn-lead-' + fid, src ? src.lead : (k0 ? k0.lead || '' : ''));
       var fTitle = inp('dn-title-' + fid, src ? src.titleOwn : '');
-      var fSize = el('select', { id: 'dn-size-' + fid }, [opt('', 'As this kind usually is'), opt('big', 'Big'), opt('normal', 'Normal'), opt('small', 'Small'), opt('tiny', 'Smallest')]);
+      var fSize = el('select', { id: 'dn-size-' + fid }, [opt('', 'As this kind usually is'), opt('huge', 'Biggest'), opt('big', 'Big'), opt('normal', 'Normal'), opt('small', 'Small'), opt('tiny', 'Smallest')]);
       fSize.value = src ? (src.sizeOwn || '') : '';
       var fLogo = inp('dn-logo-' + fid, src ? src.logo : '', { dir: 'ltr', placeholder: 'logo.png' });
       var errName = errLine(), errDates = errLine(), stage = el('div', { class: 'dn-stage', dir: 'rtl' }), stageNote = el('div', { class: 'dn-note' });
@@ -2753,7 +2753,7 @@
         var n = rows.length + 1, r = { id: k.id,
           name: inp('dk-name-' + kid + '-' + n, k.name || '', { placeholder: 'e.g. קידוש' }),
           title: inp('dk-title-' + kid + '-' + n, k.title || ''),
-          size: el('select', { id: 'dk-size-' + kid + '-' + n }, [opt('big', 'Big'), opt('normal', 'Normal'), opt('small', 'Small'), opt('tiny', 'Smallest')]),
+          size: el('select', { id: 'dk-size-' + kid + '-' + n }, [opt('huge', 'Biggest'), opt('big', 'Big'), opt('normal', 'Normal'), opt('small', 'Small'), opt('tiny', 'Smallest')]),
           lead: inp('dk-lead-' + kid + '-' + n, k.lead || ''),
           period: el('select', { id: 'dk-period-' + kid + '-' + n }, [opt('month', 'A month'), opt('week', 'A week'), opt('day', 'A day')]) };
         r.size.value = k.size || 'normal'; r.period.value = k.period || 'day';
