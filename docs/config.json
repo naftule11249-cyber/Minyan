@@ -223,7 +223,7 @@
  ],
  "smsNumber": "+1 929 828 7677",
  "remoteConfigUrl": "",
- "savedAt": 1797523907848,
+ "savedAt": 1797558917083,
  "siteUrl": "https://minyan.cascadeshul.org/",
  "logo": "",
  "wallLogo": "logo-name.png",
@@ -344,7 +344,9 @@
    "time": "אחר התפילה",
    "detail": "ע״י הרה״ג שמואל דוד סאקס שליט״א, דומ״ץ • בעזרת נשים",
    "week": "every",
-   "skip": {}
+   "skip": {
+    "2026-12-19": "cancel"
+   }
   },
   {
    "when": "morning",
@@ -368,7 +370,9 @@
    "time": "8:45",
    "detail": "ע״י הרה״ג שמואל דוד סאקס שליט״א, דומ״ץ • בהיכל ביהמ״ד",
    "week": "every",
-   "skip": {}
+   "skip": {
+    "2026-12-19": "cancel"
+   }
   },
   {
    "when": "motzash",
