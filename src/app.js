@@ -302,7 +302,9 @@
       var dI = Cal.dayInfo(n.rd, !!cfg.israel), zN = zmanimFor(n.rd), holyNow = ((dI.shabbos || dI.yomtov) && !(dI.motzaei && n.min >= zN.tzeis)) || (dI.candles === 'day' && n.min >= zN.candles);
       var candlesPanel = next.classList.contains('candles'); /* Friday afternoon: it goes under the Shabbos zmanim instead (below) */
       if (cfg.nextPanel !== false && !holyNow && !candlesPanel) colR.appendChild(next); else if (!candlesPanel) ui.countdown = null; /* Hallway screen → "The next-minyan panel" can take it off; the minyanim then have the whole column */
+      var dayBox = !ui.shabbosWin && activeDayBox(now);
       if (posterRest) colL.appendChild(posterBox());
+      else if (dayBox) colL.appendChild(wallCard(dayBox.title, [dayBoxList(dayBox)])); /* the day's own times stand in place of its Mincha and Maariv minyanim */
       else if (items.length > 1) { /* the rest of the day shares one frame, each tefilla named above its own tiles */
         var rest = items.slice(1), blocks = [];
         rest.forEach(function (it) { blocks.push(el('div', { class: 'sub', text: it.sub })); blocks = blocks.concat(it.nodes); });
@@ -454,6 +456,21 @@
     var box = el('div', { class: 'wline' }, [p.top ? el('span', { class: 'wl-top', text: p.top }) : null, p.text ? el('span', { class: 'wl-txt', text: p.text }) : null, p.sub ? el('span', { class: 'wl-sub', text: p.sub }) : null, p.foot ? el('span', { class: 'wl-foot num', text: p.foot }) : null]);
     if (p.bg && /^[\w\-./]+$/.test(p.bg)) box.style.backgroundImage = 'url("' + p.bg + '")';
     return box;
+  }
+  /* A box of the day's own times, in the Shabbos box's look, in place of the Mincha and Maariv minyanim on the hallway screen
+     (a fast day as its sheet gives it: עשרה בטבת): cfg.dayBoxes: [{ title, from, until, rows: [{ name, time, detail, hi, big }] }]; from and
+     until are the hours it is up (the shul's time, as a poster's). A row with hi stands in gold, detail is a small line under its name. */
+  function activeDayBox(now) {
+    return (cfg.dayBoxes || []).filter(function (p) { var a = wallAt(p && p.from), b = wallAt(p && p.until); return p && p.title && (p.rows || []).length && p.on !== false && a != null && b != null && now >= a && now < b; })[0] || null;
+  }
+  function dayBoxList(p) {
+    var ul = el('ul', { class: 'zlist shabbos-z day-z' });
+    (p.rows || []).forEach(function (r) {
+      if (!r || !(r.name || r.time)) return;
+      var cls = (r.hi ? 'hi ' : '') + (r.big ? 'dz-big' : ''); /* big: a minyan in the main shul */
+      ul.appendChild(el('li', cls.trim() ? { class: cls.trim() } : null, [el('span', null, [el('span', { class: 'dz-n', text: r.name || '' }), r.detail ? el('span', { class: 'dz-d', text: r.detail }) : null]), el('span', { class: 'z num', text: r.time || '' })]));
+    });
+    return ul;
   }
   function isPmMinyan(t) { return t.kind !== 'event' && (t.period === 'pm' || t.id === 'mincha' || t.id === 'maariv'); }
   function shabbosTitle(w) { var p = Cal.parshaOfWeek(w.sat, !!cfg.israel), en = S().today === 'Today'; return (en ? 'Shabbos zmanim' : 'זמני שבת קודש') + (p ? (en ? ' – ' : ' – פרשת ') + p : ''); }
@@ -731,7 +748,7 @@
     var dayRow = el('div', { class: 'zday' });
     function dayTile(name, value, at) { if (at != null && !isNaN(at) && allTomorrow && nowMin > at + 60) return; dayRow.appendChild(tile(name, value, 'hi')); }
     if (info.fast && !nightFast) dayTile(L.fastStart, fmtTime(z.alos), z.alos);
-    if (info.fast || info.yomKippur) dayTile(L.fastEnd, fmtTime(z.tzeis), z.tzeis);
+    if (info.fast || info.yomKippur) dayTile(L.fastEnd, fmtTime(Math.ceil(z.tzeis)), z.tzeis); /* rounded up, as the fast-day sheet gives it */
     if (info.motzaei && !info.yomKippur) dayTile(info.motzaei === 'shabbos' ? L.motzaeiShabbos : L.motzaeiYT, fmtTime(z.tzeis), z.tzeis); /* only on the day whose nightfall ends it */
     else if (info.candles === 'night') dayTile(zmanName('candles'), fmtTime(z.tzeis), z.tzeis); /* Shabbos or Yom Tov running into Yom Tov: candles after nightfall */
     var omer = rd - Cal.rdFromHeb(h.m <= 6 ? h.y : h.y + 1, 1, 15);
@@ -913,7 +930,7 @@
     var ul = el('ul', { class: 'zlist' }), rd = info.rd, nowMin = title ? -1 : Cal.nowInTz(Date.now(), loc().tz).min, canRemind = !title && canSetReminders(), nowMs = Date.now(), tz = loc().tz, zt = zmanimFor(rd + 1), L = S(); /* another day's panel: no "passed" marks, no reminders */
     var h = info.heb, nightFast = (h.m === 7 && h.d === 10) || (h.m === 5 && info.fast); /* Yom Kippur and Tisha B'Av begin the evening before */
     if (info.fast && !nightFast) ul.appendChild(el('li', { class: 'hi' }, [el('span', { text: L.fastStart }), el('span', { class: 'z num', text: fmtTime(z.alos) })]));
-    if (info.fast || info.yomKippur) ul.appendChild(el('li', { class: 'hi' }, [el('span', { text: L.fastEnd }), el('span', { class: 'z num', text: fmtTime(z.tzeis) })]));
+    if (info.fast || info.yomKippur) ul.appendChild(el('li', { class: 'hi' }, [el('span', { text: L.fastEnd }), el('span', { class: 'z num', text: fmtTime(Math.ceil(z.tzeis)) })]));
     if (info.motzaei && !info.yomKippur) ul.appendChild(el('li', { class: 'hi' }, [el('span', { text: info.motzaei === 'shabbos' ? L.motzaeiShabbos : L.motzaeiYT }), el('span', { class: 'z num', text: fmtTime(z.tzeis) })]));
     else if (info.candles === 'night') ul.appendChild(el('li', { class: 'hi' }, [el('span', { text: zmanName('candles') }), el('span', { class: 'z num', text: fmtTime(z.tzeis) })])); /* Shabbos or Yom Tov running into Yom Tov: candles after nightfall */
     var omer = rd - Cal.rdFromHeb(h.m <= 6 ? h.y : h.y + 1, 1, 15); /* days since 15 Nisan of this spring */

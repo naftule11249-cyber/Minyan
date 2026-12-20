@@ -1326,6 +1326,14 @@ html.lobby .shabbos-z li { padding: .45em 0; }
 /* the main lines of the Shabbos box: names and times dark and firm */
 .shabbos-z li:not(.sm) > span:first-child { font-weight: 700; }
 .shabbos-z li:not(.sm) .z { font-weight: 800; }
+html.lobby .shabbos-z.day-z { font-size: 1.25em; }
+html.lobby .shabbos-z.day-z li { padding: .6em 0; }
+.day-z .dz-n { display: block; white-space: nowrap; }
+.day-z .dz-d { display: block; font-size: .78em; font-weight: 600; opacity: 1; margin-top: .1em; }
+.day-z li:not(.hi), .day-z li:not(.hi) .dz-d { color: var(--ink, #2e2923); }
+.day-z li { border-bottom-style: solid; }
+html.lobby .shabbos-z.day-z li.dz-big { font-size: 1.32em; padding: .5em 0; }
+.day-z li > .z { white-space: nowrap; align-self: center; }
 .sxrow { display: grid; grid-template-columns: 200px minmax(0, 1.2fr) 130px minmax(0, 1.6fr) 150px auto; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--a-line); }
 .sxrow:first-child { border-top: 0; }
 @media (max-width: 900px) { .sxrow { grid-template-columns: 1fr 1fr; } .sxrow input:nth-of-type(1), .sxrow input:nth-of-type(3) { grid-column: 1 / -1; } }
