@@ -223,7 +223,7 @@
   {
    "label": "עשרה בטבת",
    "lines": {
-    "mincha": "14:00 ברך משה\n16:55",
+    "mincha": "12:20 ברך משה\n14:00 ברך משה\n16:55",
     "maariv": "17:32\n17:44 דברי יואל"
    },
    "date": "2026-12-20"
@@ -231,7 +231,7 @@
  ],
  "smsNumber": "+1 929 828 7677",
  "remoteConfigUrl": "",
- "savedAt": 1797758258404,
+ "savedAt": 1797784832751,
  "siteUrl": "https://minyan.cascadeshul.org/",
  "logo": "",
  "wallLogo": "logo-name.png",
@@ -1451,6 +1451,11 @@
      "name": "עלות השחר",
      "time": "6:04",
      "hi": true
+    },
+    {
+     "name": "מנחה",
+     "detail": "היכל ברך משה",
+     "time": "12:20"
     },
     {
      "name": "מנחה",
