@@ -805,6 +805,8 @@
     }
     /* the day's line keeps to one line: a long name is set a little smaller rather than broken in two */
     Array.prototype.forEach.call(main.querySelectorAll('.wline .wl-txt'), function (t) { var f = 1, k; t.style.fontSize = ''; for (k = 0; k < 10 && t.scrollWidth > t.clientWidth + 1; k++) { f *= 0.95; t.style.fontSize = (1.7 * f).toFixed(3) + 'rem'; } });
+    /* the date frame at the top too: on a narrow column (Shabbos) or a long parsha it is set a little smaller rather than run past its frame */
+    Array.prototype.forEach.call(main.querySelectorAll('.wdate'), function (t) { var f = 1, k; t.style.fontSize = ''; var base = parseFloat(getComputedStyle(t).fontSize); for (k = 0; k < 12 && t.scrollWidth > t.clientWidth + 1; k++) { f *= 0.95; t.style.fontSize = (base * f).toFixed(2) + 'px'; } });
     if (over <= 1) return;
     /* still too tall: the tallest card pages through its tiles, whole rows at a time */
     Array.prototype.forEach.call(main.children, function (col) {
