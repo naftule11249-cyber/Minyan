@@ -316,6 +316,9 @@
       if (ui.shabbosWin) colL.appendChild(wallCard(shabbosTitle(ui.shabbosWin), [shabbosList(ui.shabbosWin)]));
       if (candlesPanel) colL.appendChild(next); /* the candle-lighting countdown under the Shabbos zmanim */
       if (!(ui.shabbosWin && now >= ui.shabbosWin.chatzosMs && now < ui.shabbosWin.outMs)) colL.appendChild(wallZmanim(info, z, rd, now)); else ui.zcount = null; /* from חצות on Friday the Shabbos box has the column (its סוף זמן ק״ש stands in it); until then people still look for Friday's חצות */
+      var wpar = Cal.parshaOfWeek(rd, !!cfg.israel), wbits = [Cal.DAY_NAMES[info.dow]].concat(wpar ? ['פרשת ' + wpar] : [], [Cal.formatHeb(info.heb)]), wkids = [];
+      wbits.forEach(function (b, i) { if (i) wkids.push(el('i', { 'aria-hidden': 'true', text: '·' })); wkids.push(el('span', { text: b })); });
+      colM.appendChild(el('section', { class: 'wdate' }, wkids)); /* at the top, in a small frame: the day, the parsha, the date and the year */
       colM.appendChild(analogClock(now, false)); /* the time with seconds is in the top bar */
       if (strip) colM.appendChild(strip);
       /* from חצות on Friday until Shabbos goes out the Shabbos zmanim stand on the right and שחרית on the left; at מוצאי שבת שחרית is back on the

@@ -969,6 +969,9 @@ html.lobby, html.lobby body { height: 100%; overflow: hidden; }
 #app.display .wall .wcol.mid{ align-items: center; justify-content: center; justify-content: safe center; } /* the clock with the frames under it, together in the middle of the column; with no room to spare they start at the top */
 #app.display .wall .wcol.mid > *{ width: 100%; }
 #app.display .wall .wcol.mid .aclock{ margin-top: 0; }
+#app.display .wall .wdate{ flex: none; display: flex; align-items: center; justify-content: center; gap: .6rem; padding: .45rem 1rem; background: var(--w-frameBg, var(--panel)); border: 2px solid var(--w-frameLine, var(--line)); border-radius: 1rem; font-family: var(--font-display); font-weight: 700; font-size: 1.45rem; color: #5a4520; white-space: nowrap; } /* the day · the parsha · the date, in its own small frame at the top of the middle column */
+#app.display .wall .wdate i{ font-style: normal; color: #b08a35; }
+#app.display .wall .wcol.mid > .wdate{ margin-bottom: auto; } #app.display .wall .wcol.mid > .wdate ~ :last-child{ margin-bottom: auto; } /* the date frame keeps to the very top; the clock and the frames under it stay in the middle of what is left */
 /* The clock is what gives up room first. On a day with a donation more than usual (a פרנס היום) it gets smaller, down to a floor,
    and the minyanim and the donations keep their size; the day after, it is back at its full size by itself. Only when the clock
    is at its floor and the column still does not fit does the whole screen shrink, as before. */
