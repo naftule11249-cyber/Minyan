@@ -1710,8 +1710,9 @@
     cZman.body.appendChild(el('div', { class: 'fields' }, [field('Candle lighting: minutes before sunset', fCandles), field('Nightfall (tzeis): minutes after sunset', fTzeisMin), field('Nightfall: degrees below the horizon (used when minutes is blank)', fTzeisDeg)]));
     var fMinchag = el('select', { id: 'f-minchag' }, [el('option', { value: 'mga', text: 'Magen Avraham: half a proportional hour of the day from dawn to nightfall (72 minutes each side)' }), el('option', { value: 'later', text: 'The later of the two: 30 clock minutes after chatzos, or half a proportional hour (sunrise to sunset) if that is later' }), el('option', { value: 'fixed30', text: '30 clock minutes after chatzos, all year' }), el('option', { value: 'zmanis', text: 'Half a proportional hour (sunrise to sunset) after chatzos' })]);
     fMinchag.value = d.minchaGedola || 'later';
+    var fNudge = inp('f-nudge', d.tefillaNudge == null || d.tefillaNudge === '' ? 2 : d.tefillaNudge, { type: 'number', min: '0', max: '5', inputmode: 'numeric' });
     var fAmidah = inp('f-amidah', d.amidahMinutes == null || d.amidahMinutes === '' ? 15 : d.amidahMinutes, { type: 'number', min: '0', max: '60', inputmode: 'numeric' });
-    cZman.body.appendChild(el('div', { class: 'fields' }, [field('Mincha gedola: how it is counted', fMinchag), field('Minutes from הודו to שמונה עשרה: "the last minyan before sof zman Shema / sof zman tefilla / chatzos" is the last whose הודו is this long before the zman, so the davening is said in time', fAmidah)]));
+    cZman.body.appendChild(el('div', { class: 'fields' }, [field('Mincha gedola: how it is counted', fMinchag), field('Minutes from הודו to שמונה עשרה: "the last minyan before sof zman Shema / sof zman tefilla / chatzos" is the last whose הודו is this long before the zman, so the davening is said in time', fAmidah), field('A Shacharis that would miss sof zman tefilla by this many minutes or less starts that much earlier on its own, so it makes it (weekdays; 0 = never)', fNudge)]));
     var lookRow2 = el('div', { class: 'fields' }, [field('Civil date on the board and the weekly sheet', fDateFmt), field('Big number on the tiles, by default (everyone may switch it on their own phone)', fBig), field('Minutes a minyan stays marked "now" after it starts (then it is dimmed, and the lobby screen hides it)', fNowMins), field('Lobby screen: seconds per sponsor box (they take turns when there is more than one)', fSponsorSecs)]);
     var fPalette = el('select', { id: 'f-palette' }, [el('option', { value: 'hallway', text: 'Hallway: the lobby\'s limestone, brass and bronze' }), el('option', { value: 'shul', text: 'Shul: light stone, brass, charcoal, burgundy' }), el('option', { value: 'classic', text: 'Classic: parchment and navy' }), el('option', { value: 'contrast', text: 'High contrast: black on white, larger type' })]);
     fPalette.value = lookDefault.call(null) && isLook(d.palette) ? d.palette : 'shul';
@@ -1769,8 +1770,8 @@
       return r;
     }
     /* the row's "show only" condition: {op: 'until'|'after', zman, off} or null */
-    function condOf(p) { return p.cond ? { op: p.cond.op, zman: p.cond.spec.zman, off: p.cond.spec.offset || 0 } : null; }
-    function condTok(r) { return r.cond && r.cond.op ? ' ' + r.cond.op + ' ' + (ZWORD[r.cond.zman] || r.cond.zman) + (r.cond.off ? (r.cond.off < 0 ? '-' : '+') + Math.abs(r.cond.off) : '') : ''; }
+    function condOf(p) { return p.cond ? (p.cond.spec.kind === 'fixed' ? { op: p.cond.op, zman: 'fixed', off: 0, at: hhmm(p.cond.spec.min) } : { op: p.cond.op, zman: p.cond.spec.zman, off: p.cond.spec.offset || 0 }) : null; } /* a clock time too: "sunrise-26 … after 06:51" (a ותיקין minyan that moves with נץ only once נץ is late) */
+    function condTok(r) { return r.cond && r.cond.op && r.cond.zman === 'fixed' ? ' ' + r.cond.op + ' ' + (r.cond.at || '07:00') : r.cond && r.cond.op ? ' ' + r.cond.op + ' ' + (ZWORD[r.cond.zman] || r.cond.zman) + (r.cond.off ? (r.cond.off < 0 ? '-' : '+') + Math.abs(r.cond.off) : '') : ''; }
     function tokOf(w) { return w.kind === 'fixed' ? (w.time || '07:00') : (ZWORD[w.kind] + (w.off ? (w.off < 0 ? '-' : '+') + Math.abs(w.off) : '') + (w.round ? (w.roundUp ? '^' : '~') + (w.round === true ? 5 : w.round) : '')); }
     /* clean = without the "#off" marker (for previews and sorting) */
     function rowToLine(r, clean) {
@@ -1824,7 +1825,7 @@
       function previewOf(r) { var t = timesOf(r); return t.length ? t[0] : NaN; }
       function condText(r) {
         if (!r.cond || !r.cond.op) return '';
-        var lim = engine.condLimit(parseLine(rowToLine(r, true), tf()), pday(), typeKeyFn()), name = Cal.ZMAN_NAMES[r.cond.zman] || r.cond.zman;
+        var lim = engine.condLimit(parseLine(rowToLine(r, true), tf()), pday(), typeKeyFn()), name = r.cond.zman === 'fixed' ? (r.cond.at || '07:00') : Cal.ZMAN_NAMES[r.cond.zman] || r.cond.zman;
         return (r.cond.op === 'until' ? 'before ' : 'from ') + name + (r.cond.off ? (r.cond.off < 0 ? ' −' : ' +') + Math.abs(r.cond.off) + ' min' : '') + (isNaN(lim) ? '' : ', ' + previewDay(pday()) + ' ' + fmtTime(lim));
       }
       function previewText(r) { var b = previewBase(r); return r.disabled ? 'off' + (b ? ' · ' + b : '') : b; }
@@ -1864,24 +1865,27 @@
       /* "Show: only while it starts before <zman>": a late Shacharis drops away by itself in summer, a run shortens by itself */
       function condWidget(r, onChange) {
         var op = el('select', { 'aria-label': 'Show only' }, [el('option', { value: '', text: 'Always' }), el('option', { value: 'until', text: 'Only while it starts before' }), el('option', { value: 'after', text: 'Only once it starts at or after' })]);
-        var zman = el('select', { 'aria-label': 'Condition zman' }); ZMAN_OPTS.forEach(function (o) { if (o[0] !== 'fixed') zman.appendChild(el('option', { value: o[0], text: o[1] })); });
+        var zman = el('select', { 'aria-label': 'Condition zman' }); ZMAN_OPTS.forEach(function (o) { if (o[0] !== 'fixed') zman.appendChild(el('option', { value: o[0], text: o[1] })); }); zman.appendChild(el('option', { value: 'fixed', text: 'a clock time' }));
+        var at = el('input', { type: 'time', class: 'cat', 'aria-label': 'Condition clock time' });
         var mins = el('input', { type: 'number', min: '0', step: '1', inputmode: 'numeric', class: 'cmins', 'aria-label': 'Condition minutes' }), minsW = stepper(mins, 5);
         var sign = el('select', { 'aria-label': 'Condition before or after' }, [el('option', { value: '-', text: 'min before it' }), el('option', { value: '+', text: 'min after it' })]);
         function paint() {
           var on = !!(r.cond && r.cond.op);
-          op.value = on ? r.cond.op : ''; zman.hidden = minsW.hidden = sign.hidden = !on;
-          if (on) { zman.value = r.cond.zman; if (zman.selectedIndex < 0) zman.value = 'tefilla'; sign.value = r.cond.off > 0 ? '+' : '-'; mins.value = String(Math.abs(r.cond.off || 0)); }
+          var fx = on && r.cond.zman === 'fixed';
+          op.value = on ? r.cond.op : ''; zman.hidden = !on; minsW.hidden = sign.hidden = !on || fx; at.hidden = !fx;
+          if (on) { zman.value = r.cond.zman; if (zman.selectedIndex < 0) zman.value = 'tefilla'; sign.value = r.cond.off > 0 ? '+' : '-'; mins.value = String(Math.abs(r.cond.off || 0)); if (fx) at.value = r.cond.at || '07:00'; }
         }
         op.addEventListener('change', function () {
           if (!op.value) r.cond = null;
           else r.cond = { op: op.value, zman: (r.cond && r.cond.zman) || (tf().period === 'pm' ? 'sunset' : 'tefilla'), off: (r.cond && r.cond.off) || 0 };
           paint(); onChange();
         });
-        zman.addEventListener('change', function () { r.cond.zman = zman.value; onChange(); });
+        zman.addEventListener('change', function () { r.cond.zman = zman.value; if (zman.value === 'fixed') { r.cond.off = 0; r.cond.at = r.cond.at || '07:00'; } paint(); onChange(); });
+        at.addEventListener('change', function () { if (at.value) { r.cond.at = at.value; onChange(); } });
         function offChange() { r.cond.off = (+mins.value || 0) * (sign.value === '-' ? -1 : 1); onChange(); }
         sign.addEventListener('change', offChange); mins.addEventListener('input', offChange);
         paint();
-        var box = el('div', { class: 'mrow-l cond' }, [el('span', { class: 'k', text: 'Show:' }), op, zman, minsW, sign]);
+        var box = el('div', { class: 'mrow-l cond' }, [el('span', { class: 'k', text: 'Show:' }), op, zman, at, minsW, sign]);
         function mark() { box.classList.toggle('on', !!(r.cond && r.cond.op)); } /* a rule set: the one-line row gives it a line of its own */
         op.addEventListener('change', mark); mark();
         return box;
@@ -3847,6 +3851,7 @@
       out.tzeisDeg = +fTzeisDeg.value || 8.5;
       out.minchaGedola = fMinchag.value;
       out.amidahMinutes = fAmidah.value === '' ? 15 : Math.max(0, Math.min(60, +fAmidah.value || 0));
+      out.tefillaNudge = fNudge.value === '' ? 2 : Math.max(0, Math.min(5, +fNudge.value || 0));
       out.israel = $('#f-israel').checked; out.weeklyEarliest = $('#f-weekly').checked; out.clock24 = $('#f-24').checked; out.showRT = $('#f-rt').checked; out.show60 = $('#f-60').checked; out.showTzeis = $('#f-tzeis').checked;
       delete out.pin;
       out.tefillos = d.tefillos.map(function (t, i) { return liveTefilla(i); });
@@ -4073,7 +4078,7 @@
     function few(list) { return list.slice(0, 5).join('; ') + (list.length > 5 ? ' … (' + list.length + ')' : ''); }
     (a.tefillos || []).concat(b.tefillos || []).forEach(function (t) { names[t.id] = t.name; });
     [['name', 'Shul name'], ['rooms', 'Rooms'], ['palette', 'Colors'], ['lang', 'Board labels'], ['bigTime', 'Big number'], ['displayScale', 'Hallway screen size'], ['wallLook', 'Hallway screen colours'], ['nextTemplate', 'Next-minyan panel'], ['wallWindow', 'What the hallway screen lists'], ['nextMark', 'When the next minyan is marked'], ['pageSeconds', 'Seconds on each page'], ['countTo', 'What the countdown runs to'], ['dateFormat', 'Date format'], ['nowMinutes', '"Now" minutes'], ['countdownZmanim', 'Countdown zmanim'],
-      ['candles', 'Candle lighting minutes'], ['tzeisMinutes', 'Nightfall minutes'], ['tzeisDeg', 'Nightfall degrees'], ['minchaGedola', 'Mincha gedola'], ['amidahMinutes', 'Minutes from הודו to שמונה עשרה'], ['israel', 'Eretz Yisroel calendar'], ['weeklyEarliest', 'Weekly earliest sunset'], ['clock24', '24-hour clock'],
+      ['candles', 'Candle lighting minutes'], ['tzeisMinutes', 'Nightfall minutes'], ['tzeisDeg', 'Nightfall degrees'], ['minchaGedola', 'Mincha gedola'], ['amidahMinutes', 'Minutes from הודו to שמונה עשרה'], ['tefillaNudge', 'Minutes a Shacharis moves earlier to make sof zman tefilla'], ['israel', 'Eretz Yisroel calendar'], ['weeklyEarliest', 'Weekly earliest sunset'], ['clock24', '24-hour clock'],
       ['showTzeis', 'Show צאת הכוכבים'], ['showRT', 'Show Rabbeinu Tam'], ['show60', 'Show 60 minutes'], ['siteUrl', 'Website address'], ['logo', 'Logo'], ['wallLogo', 'Logo on the clock face'], ['wallClock', 'The clock on the hallway screen'], ['wallClockHands', 'Hands of the hallway clock'], ['wallClockNums', 'Numbers of the hallway clock'], ['wallClockFrame', 'Frame of the hallway clock'], ['wallTopBar', 'Top line of the hallway screen'], ['nextPanel', 'Next-minyan panel on the hallway screen'], ['nextHold', 'Minutes the next-minyan panel stays on a minyan'], ['notifyUrl', 'Notification service'], ['smsNumber', 'SMS number'], ['smsLang', 'Text reply language'],
       ['sponsorSeconds', 'Sponsor seconds'], ['remoteConfigUrl', 'Central schedule URL'], ['location', 'Location'], ['pinHash', 'PIN'], ['pin', 'PIN']].forEach(function (f) {
       if (same(a[f[0]], b[f[0]])) return;
@@ -4153,7 +4158,7 @@
   /* the settings the admin form fills in by itself, so a published file that never had them does not look changed */
   function withDefaults(c) {
     var o = clone(c), tz = (o.location || {}).tz || '';
-    var d = { palette: 'shul', lang: 'he', bigTime: 'start', dateFormat: /^America\//.test(tz) ? 'mdy' : 'dmy', nowMinutes: 20, sponsorSeconds: 8, tzeisDeg: 8.5, candles: 18, minchaGedola: 'later', displayScale: 100, smsLang: 'auto', amidahMinutes: 15, wallLogo: '', wallClock: '', wallClockHands: 'dark', wallClockNums: 'dark', wallClockFrame: 'rim', wallTopBar: false, dayTefilla: {}, nextPanel: true, nextHold: 0, nextMark: 0, pageSeconds: 8, countTo: '', donationKinds: DONATION_KINDS, wallLook: {}, wallWindow: { mode: 'day', before: 180, after: 20, neverEmpty: true } };
+    var d = { palette: 'shul', lang: 'he', bigTime: 'start', dateFormat: /^America\//.test(tz) ? 'mdy' : 'dmy', nowMinutes: 20, sponsorSeconds: 8, tzeisDeg: 8.5, candles: 18, minchaGedola: 'later', displayScale: 100, smsLang: 'auto', amidahMinutes: 15, tefillaNudge: 2, wallLogo: '', wallClock: '', wallClockHands: 'dark', wallClockNums: 'dark', wallClockFrame: 'rim', wallTopBar: false, dayTefilla: {}, nextPanel: true, nextHold: 0, nextMark: 0, pageSeconds: 8, countTo: '', donationKinds: DONATION_KINDS, wallLook: {}, wallWindow: { mode: 'day', before: 180, after: 20, neverEmpty: true } };
     Object.keys(d).forEach(function (k) { if (o[k] == null || o[k] === '') o[k] = d[k]; });
     /* settings saved before "by number" existed have no numbers for it: they stand at the usual ones, and are not a change */
     if (o.wallWindow && typeof o.wallWindow === 'object') { if (o.wallWindow.next == null) o.wallWindow.next = 6; if (o.wallWindow.recent == null) o.wallWindow.recent = 2; }

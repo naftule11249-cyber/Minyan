@@ -55,7 +55,7 @@ ok('condLimit gives the zman the line is measured against', eng.fmtTime(withLine
   const rcSun = Cal.rdFromGreg(2027, 6, 6), plainSun = Cal.rdFromGreg(2027, 6, 13), infoRc = Cal.dayInfo(rcSun, false);
   ok('June 6 2027 is a Sunday Rosh Chodesh', [infoRc.dow, infoRc.roshChodesh, Cal.dayType(infoRc)], [0, true, 'rosh_chodesh']);
   const sameAs = rd => eng.scheduleFor(rd).byTefilla.shacharis.map(e => eng.fmtTime(e.start) + ' ' + e.room);
-  const noRc = (E.MinyanEngine || E)(Object.assign({}, cfg, { schedules: Object.assign({}, cfg.schedules, { rosh_chodesh: {} }) })), sameAsNo = rd => noRc.scheduleFor(rd).byTefilla.shacharis.map(e => eng.fmtTime(e.start) + ' ' + e.room);
+  const noRc = (E.MinyanEngine || E)(Object.assign({}, cfg, { tefillaNudge: 0, schedules: Object.assign({}, cfg.schedules, { rosh_chodesh: {} }) })), sameAsNo = rd => noRc.scheduleFor(rd).byTefilla.shacharis.map(e => eng.fmtTime(e.start) + ' ' + e.room);
   ok('with no Rosh Chodesh list of its own, its Shacharis list is the Sunday list (all but the chatzos-based last row, which moves with the day)', [noRc.dayTexts(rcSun, infoRc).texts.shacharis.source, sameAsNo(rcSun).slice(0, -1)], ['sunday', sameAsNo(plainSun).slice(0, -1)]);
   ok('with the shul\'s Rosh Chodesh list, a Sunday Rosh Chodesh uses it', [eng.dayTexts(rcSun, infoRc).texts.shacharis.source, sameAs(rcSun)[0]], ['rosh_chodesh', '6:20 ברך משה']);
   let rd = Cal.rdFromGreg(2026, 11, 1), inf; while (!((inf = Cal.dayInfo(rd, false)).roshChodesh && inf.dow >= 1 && inf.dow <= 4)) rd++;
@@ -65,6 +65,16 @@ ok('a switched-off line (#off …) is ignored by the board', withLines({ shachar
 /* rooms in the gabbai's order break ties at the same time */
 const tie = withLines({ maariv: '7:00 לב אהרן\n7:00 ברך משה\n7:00 דברי יואל' }).scheduleFor(octRd).byTefilla.maariv.map(e => e.room);
 ok('same time: rooms in the order of the rooms list', tie, ['ברך משה', 'דברי יואל', 'לב אהרן']);
+/* a Shacharis a minute or two short of סוף זמן תפילה starts that much earlier on its own; further off, or on Shabbos, it stays */
+{
+  const mk = (n) => (E.MinyanEngine || E)(Object.assign({}, cfg, { tefillaNudge: n, amidahMinutes: 15, schedules: { weekday: { shacharis: '09:00 א\n09:30 ב\n09:45 ג' }, shabbos: { shacharis: '09:30 ב' } } }));
+  const rd = Cal.rdFromGreg(2027, 3, 11), z = mk(2).zmanimFor(rd).tefilla, miss = 9 * 60 + 45 + 10 + 15 - z;
+  const at = (eng, d) => eng.scheduleFor(d).byTefilla.shacharis.map(e => eng.fmtTime(e.start) + ' ' + e.room + (e.movedBy ? ' (' + e.movedBy + ')' : ''));
+  ok('March 11 2027: the 9:45 misses sof zman tefilla by a minute or two', miss > 1 && miss <= 2, true);
+  ok('it starts 2 minutes earlier; the others stay', at(mk(2), rd), ['9:00 א', '9:30 ב', '9:43 ג (2)']);
+  ok('set to 1, a 2-minute miss stays as written', at(mk(1), rd), ['9:00 א', '9:30 ב', '9:45 ג']);
+  ok('set to 0, never', at(mk(0), rd), ['9:00 א', '9:30 ב', '9:45 ג']);
+}
 if (fails) { console.log(fails + ' FAILING'); process.exit(1); } else console.log('schedule: all good');
 ok('civil date in US format', eng.fmtDate(sunRd), '10/25/2026');
 ok('civil date d.m.y when asked', (E.MinyanEngine || E)(Object.assign({}, cfg, { dateFormat: 'dmy' })).fmtDate(sunRd), '25.10.2026');

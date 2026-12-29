@@ -48,7 +48,7 @@ var MinyanEngine = (function () {
     var big = false, gold = false, msOff = null, bg;
     while ((bg = /^(.*\S)\s+(big|גרויס|gold|גאלד|\+\d{1,3})$/i.exec(s))) { if (bg[2].charAt(0) === '+') msOff = +bg[2].slice(1); else if (/^(big|גרויס)$/i.test(bg[2])) big = true; else gold = true; s = bg[1]; }
     var cond = null, cm = /^(.*?)\s+(until|after|עד|אחרי)\s+(\S+)$/i.exec(s);
-    if (cm) { var cs = parseSpec(cm[3], tefilla); if (cs && cs.kind === 'zman') { cond = { op: /^(until|עד)$/i.test(cm[2]) ? 'until' : 'after', spec: cs }; s = cm[1].trim(); } }
+    if (cm) { var cs = parseSpec(cm[3], tefilla); if (cs && (cs.kind === 'zman' || cs.kind === 'fixed')) { cond = { op: /^(until|עד)$/i.test(cm[2]) ? 'until' : 'after', spec: cs }; s = cm[1].trim(); } }
     /* "… rooms A, B @clock": the rooms go by the clock, not by the count, so a time has the same room every day though the run starts by a zman */
     var byClock = false, bm = /^(every\s.*\srooms\s.*?)\s+@clock$/i.exec(s);
     if (bm) { byClock = true; s = bm[1]; }
@@ -223,6 +223,22 @@ var MinyanEngine = (function () {
       var m = {}; (cfg.rooms || '').split(',').forEach(function (x, i) { x = x.trim(); if (x && m[x] == null) m[x] = i; });
       return function (room) { return m[room] == null ? 1e6 : m[room]; };
     }
+    /* A Shacharis that would just miss סוף זמן תפילה (its שמונה עשרה, הודו + the minutes to שמונה עשרה, a minute or two after the zman)
+       starts that much earlier on its own, so it makes it: 1 minute short -> 1 minute earlier, 2 -> 2. Further off it stays as written.
+       Weekdays only, as the "last minyan before סוף זמן תפילה" mark: on Shabbos and Yom Tov the davening runs at another pace.
+       Settings: tefillaNudge = the most minutes it may move (default 2, 0 = never). */
+    function nudgeMax() { var m = cfg.tefillaNudge; return m == null || m === '' || isNaN(+m) ? 2 : Math.max(0, Math.min(5, +m)); }
+    function nudge(list, t, info, rd, tz) {
+      var max = nudgeMax(), am = cfg.amidahMinutes == null || cfg.amidahMinutes === '' || isNaN(+cfg.amidahMinutes) ? 15 : Math.max(0, +cfg.amidahMinutes);
+      if (!max || !list.length || !t.milestone || t.period !== 'am' || t.kind === 'event' || info.shabbos || info.yomtov) return;
+      var lim = zmanimFor(rd).tefilla;
+      if (lim == null || isNaN(lim)) return;
+      list.forEach(function (e) {
+        var miss = e.milestone + am - lim, by = Math.ceil(miss - 1e-9);
+        if (miss <= 0 || by > max) return;
+        e.movedFrom = e.start; e.movedBy = by; e.start -= by; e.milestone -= by; e.ms = Cal.epochFromWall(rd, e.start, tz);
+      });
+    }
     function scheduleFor(rd) {
       var info = Cal.dayInfo(rd, !!cfg.israel), dt = dayTexts(rd, info), tz = loc().tz, byT = {}, tefOf = {}, all = [], rank = roomRank();
       tefillos().forEach(function (t0) {
@@ -237,6 +253,7 @@ var MinyanEngine = (function () {
               zman: p.spec.kind === 'zman' ? p.spec.zman : '', zoff: p.spec.kind === 'zman' ? p.spec.offset : 0 }); /* the zman a single minyan goes by ("minchag", "sunset" …), for a screen that names it */
           });
         });
+        nudge(list, t, info, rd, tz);
         list.sort(function (a, b) { return a.start - b.start || rank(a.room) - rank(b.room); });
         byT[t.id] = list; tefOf[t.id] = t; all = all.concat(list);
       });
