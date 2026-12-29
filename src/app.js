@@ -691,7 +691,7 @@
     return keyMs(e) - now <= +m * 60000;
   }
   /* The small line under the date on the hallway screen: "אין אומרים תחנון" (or only at Mincha), the molad in the week of שבת מברכים, and in New York
-     a day without alternate side parking (today, or tomorrow from noon). Settings: infoLine, aspLine (false = off), tachanunDays = the shul's own days. */
+     a day without alternate side parking (today, or tomorrow from noon). Settings: infoLine, aspLine (off until switched on), tachanunDays = the shul's own days. */
   /* NYC alternate side parking suspensions (legal and religious holidays), from the city's yearly calendar (nyc.gov, DOT). Add the next year each December.
      Weather and emergency suspensions are not in it. */
   var ASP_OFF = ('2027-01-01 2027-01-06 2027-01-18 2027-02-05 2027-02-06 2027-02-10 2027-02-12 2027-02-15 2027-03-09 2027-03-10 2027-03-23 2027-03-25 2027-03-26 ' +
@@ -708,7 +708,7 @@
   }
   function wallInfoLine(n) {
     var out = [], rd = n.rd, dowT = Cal.mod(rd, 7);
-    if (cfg.infoLine !== false) {
+    if (cfg.infoLine === true) {
       var t = Cal.tachanun(rd, !!cfg.israel, ownTachanunDays());
       if (t === 'day') out.push('אין אומרים תחנון'); else if (t === 'mincha') out.push('במנחה אין אומרים תחנון');
       var mo = Cal.moladWeek(rd);
@@ -717,7 +717,7 @@
         out.push('מולד ' + mo.name + ': ' + (mo.dow === 6 ? 'שבת קודש' : 'יום ' + Cal.DAY_SHORT[mo.dow]) + ' ' + ((mo.hh % 12) || 12) + ':' + (mo.mm < 10 ? '0' : '') + mo.mm + ' ' + part + (mo.ch ? ' ו־' + mo.ch + (mo.ch === 1 ? ' חלק' : ' חלקים') : ''));
       }
     }
-    if (cfg.aspLine !== false) {
+    if (cfg.aspLine === true) {
       if (dowT !== 0 && ASP_OFF.indexOf(MinyanEngine.isoDate(rd)) >= 0) out.push('היינט קיין אלטערנעט סייד פארקינג');
       else if (n.min >= 720 && Cal.mod(rd + 1, 7) !== 0 && ASP_OFF.indexOf(MinyanEngine.isoDate(rd + 1)) >= 0) out.push('מארגן קיין אלטערנעט סייד פארקינג');
     }
@@ -1771,7 +1771,7 @@
     fDispSize.value = String(d.displayScale || 100); if (!fDispSize.value) fDispSize.value = '100';
     cLook.body.appendChild(el('div', { class: 'fields' }, [field('Hallway screen (TV): the largest size it may use. The screen fits itself to the TV on its own and is usually already at this size; pick a smaller one to leave more air around the lists', fDispSize)]));
     cZman.body.appendChild(el('div', { class: 'field' }, [el('label', { text: 'Countdown box ("הזמן הבא"): the next of these zmanim still ahead today' }), el('div', { class: 'chipset' }, COUNTDOWN_KEYS.map(function (k) { return chk('cd-' + k, countdownKeysOf(d).indexOf(k) >= 0, Cal.ZMAN_NAMES[k]); }))]));
-    cZman.body.appendChild(el('div', { class: 'checks' }, [chk('f-infoline', d.infoLine !== false, 'Hallway screen: a small line under the date, when it applies: "אין אומרים תחנון" (or only at Mincha), and the molad in the week of Shabbos Mevarchim'), chk('f-asp', d.aspLine !== false, 'Hallway screen: "no alternate side parking" today, or tomorrow from noon (New York City\'s holiday calendar; not snow days)')]));
+    cZman.body.appendChild(el('div', { class: 'checks' }, [chk('f-infoline', d.infoLine === true, 'Hallway screen: a small line under the date, when it applies: "אין אומרים תחנון" (or only at Mincha), and the molad in the week of Shabbos Mevarchim'), chk('f-asp', d.aspLine === true, 'Hallway screen: "no alternate side parking" today, or tomorrow from noon (New York City\'s holiday calendar; not snow days)')]));
     cZman.body.appendChild(el('div', { class: 'fields' }, [field('The shul\'s own days without Tachanun (Hebrew dates, e.g. "21 Kislev, 26 Av"; the usual days are already in)', inp('f-tachown', d.tachanunDays || '', { placeholder: '21 Kislev, 26 Av' }))]));
     cZman.body.appendChild(el('div', { class: 'checks' }, [chk('f-israel', d.israel, 'Eretz Yisroel calendar (one-day Yom Tov)'), chk('f-weekly', d.weeklyEarliest, 'Weekday zman-based times use the earliest sunset of the week (Sun–Thu)'), chk('f-24', d.clock24, '24-hour clock'), chk('f-tzeis', d.showTzeis !== false, 'Show צאת הכוכבים (the board\'s nightfall) in the zmanim list'), chk('f-rt', d.showRT, 'Show Rabbeinu Tam (72 minutes after sunset) in the zmanim list; hidden by itself while nightfall is 72 and צאת הכוכבים is shown'), chk('f-60', d.show60 !== false, 'Show 60 מינוט אחר השקיעה in the zmanim list')]));
     if (mode !== 'artifact') cSec.body.appendChild(el('div', { class: 'fields' }, [field('New PIN for the admin page', fPin, el('span', { class: 'hint', text: 'Stored scrambled (hashed), so it cannot be read from the site files. It keeps strangers out of the admin page; what everyone else sees can only be changed with the GitHub token on the Publish tab, which stays on the device that entered it.' }))]));
@@ -4209,7 +4209,7 @@
   /* the settings the admin form fills in by itself, so a published file that never had them does not look changed */
   function withDefaults(c) {
     var o = clone(c), tz = (o.location || {}).tz || '';
-    var d = { palette: 'shul', lang: 'he', bigTime: 'start', dateFormat: /^America\//.test(tz) ? 'mdy' : 'dmy', nowMinutes: 20, sponsorSeconds: 8, tzeisDeg: 8.5, candles: 18, minchaGedola: 'later', displayScale: 100, smsLang: 'auto', amidahMinutes: 15, tefillaNudge: 2, infoLine: true, aspLine: true, tachanunDays: '', wallLogo: '', wallClock: '', wallClockHands: 'dark', wallClockNums: 'dark', wallClockFrame: 'rim', wallTopBar: false, dayTefilla: {}, nextPanel: true, nextHold: 0, nextMark: 0, pageSeconds: 8, countTo: '', donationKinds: DONATION_KINDS, wallLook: {}, wallWindow: { mode: 'day', before: 180, after: 20, neverEmpty: true } };
+    var d = { palette: 'shul', lang: 'he', bigTime: 'start', dateFormat: /^America\//.test(tz) ? 'mdy' : 'dmy', nowMinutes: 20, sponsorSeconds: 8, tzeisDeg: 8.5, candles: 18, minchaGedola: 'later', displayScale: 100, smsLang: 'auto', amidahMinutes: 15, tefillaNudge: 2, infoLine: false, aspLine: false, tachanunDays: '', wallLogo: '', wallClock: '', wallClockHands: 'dark', wallClockNums: 'dark', wallClockFrame: 'rim', wallTopBar: false, dayTefilla: {}, nextPanel: true, nextHold: 0, nextMark: 0, pageSeconds: 8, countTo: '', donationKinds: DONATION_KINDS, wallLook: {}, wallWindow: { mode: 'day', before: 180, after: 20, neverEmpty: true } };
     Object.keys(d).forEach(function (k) { if (o[k] == null || o[k] === '') o[k] = d[k]; });
     /* settings saved before "by number" existed have no numbers for it: they stand at the usual ones, and are not a change */
     if (o.wallWindow && typeof o.wallWindow === 'object') { if (o.wallWindow.next == null) o.wallWindow.next = 6; if (o.wallWindow.recent == null) o.wallWindow.recent = 2; }
