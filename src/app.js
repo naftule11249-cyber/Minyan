@@ -872,8 +872,8 @@
       var tb = t.getBoundingClientRect(), rem = parseFloat(getComputedStyle(html).fontSize) || 16, gap = Infinity;
       Array.prototype.forEach.call(t.querySelectorAll('.room, .time, .ms'), function (e) { var r = document.createRange(); r.selectNodeContents(e); var q = r.getBoundingClientRect(); if (q.width) gap = Math.min(gap, q.left - tb.left); });
       if (gap === Infinity) return;
-      t.style.setProperty('--strip', (Math.max(1.05 * rem, Math.min(1.5 * rem, gap - 5)) / rem).toFixed(3) + 'rem');
-      if (gap - 5 < 1.05 * rem) t.style.paddingLeft = (parseFloat(getComputedStyle(t).paddingLeft) + 2 * (1.05 * rem + 5 - gap)).toFixed(1) + 'px'; /* a very narrow tile: its lettering moves over just enough to clear the strip */
+      t.style.setProperty('--strip', (Math.max(1.05 * rem, Math.min(1.5 * rem, gap - 5 - .22 * rem)) / rem).toFixed(3) + 'rem');
+      if (gap - 5 - .22 * rem < 1.05 * rem) t.style.paddingLeft = (parseFloat(getComputedStyle(t).paddingLeft) + 2 * (1.27 * rem + 5 - gap)).toFixed(1) + 'px'; /* a very narrow tile: its lettering moves over just enough to clear the strip */
     });
     /* the day's line keeps to one line: a long name is set a little smaller rather than broken in two */
     Array.prototype.forEach.call(main.querySelectorAll('.wline .wl-txt'), function (t) { var f = 1, k; t.style.fontSize = ''; for (k = 0; k < 10 && t.scrollWidth > t.clientWidth + 1; k++) { f *= 0.95; t.style.fontSize = (1.7 * f).toFixed(3) + 'rem'; } });
