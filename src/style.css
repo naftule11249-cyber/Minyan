@@ -1024,6 +1024,7 @@ html.lobby, html.lobby body { height: 100%; overflow: hidden; }
 #app.display .wall .tefilla.has-line .grid{ row-gap: .5rem; align-items: flex-start; }
 #app.display .wall .tefilla.has-line .grid > .tile:not(.big){ flex-basis: 7.9rem; } /* four small tiles in a row: a row less, which is the line's room */
 #app.display .wall .tefilla.has-line .grid > .tile.marked:not(.big){ margin-bottom: .6rem; } /* the tab under a tile keeps its room when the rows stand close */
+#app.display .wall .grid > .tile.tagged:not(.big){ margin-bottom: 1.1rem; } /* the gold note tab (מנין ותיקין) is taller than the gap between rows: its row keeps room for it */
 #app.display .wall .tefilla.has-line .sub{ margin: .45rem 0 .3rem; }
 #app.display .wall .tefilla.has-line .sub:first-of-type{ margin-top: 0; }
 #app.display .wall .tefilla.has-line .runline{ margin-top: .5rem; }

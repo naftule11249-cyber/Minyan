@@ -692,7 +692,7 @@
   function wallTile(e, t, st, mark) {
     /* a plain minyan's note (מנין ותיקין) is a tab under the tile, as סוף זמן תפילה, a little larger; a gold minyan keeps its note inside */
     var tag = e.note && !e.gold ? e.note : '';
-    return el('div', { class: 'tile' + (st ? ' ' + st : '') + (mark || tag ? ' marked' : '') + (t.kind === 'event' ? ' event' : '') + (e.big ? ' big' : '') + (e.gold ? ' gold' : '') }, [
+    return el('div', { class: 'tile' + (st ? ' ' + st : '') + (mark || tag ? ' marked' : '') + (tag ? ' tagged' : '') + (t.kind === 'event' ? ' event' : '') + (e.big ? ' big' : '') + (e.gold ? ' gold' : '') }, [
       el('div', { class: 'room', text: e.room || t.name }),
       bigIsMilestone(t) ? el('div', { class: 'ms num pre', text: startLabel(t) + ' ' + fmtTime(e.start) }) : null,
       el('div', { class: 'time num', text: fmtTime(bigIsMilestone(t) ? e.milestone : e.start) }),
