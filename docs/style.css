@@ -973,6 +973,8 @@ html.lobby, html.lobby body { height: 100%; overflow: hidden; }
 #app.display .wall .wdate i{ font-style: normal; color: #b08a35; }
 #app.display .wall .wdate{ background: linear-gradient(180deg, #f3e4b8, #e6cd8c); border-color: #c9a449; color: #4a3a20; } #app.display .wall .wdate i{ color: #8a6a28; } /* gold, as the פרנס החודש frame */
 #app.display .wall .wcol.mid:has(> .wdate){ margin-top: -.7rem; } #app.display .wall .wcol.mid > .wdate{ border-top: 0; border-radius: 0 0 1rem 1rem; padding-top: .55rem; } /* it hangs from the top edge of the screen */
+#app.display .wall .winfo{ flex: none; display: flex; flex-direction: column; align-items: center; gap: .1rem; margin: .5rem .5rem 0; font-family: var(--font-display); font-weight: 800; font-size: 1.85rem; line-height: 1.2; color: #3a2a12; text-align: center; } #app.display .wall .winfo i{ display: none; } /* the small line under the date: Tachanun, the molad, parking; plain, no frame */
+#app.display .wall .wcol.mid > .wdate:has(+ .winfo){ margin-bottom: 0; } #app.display .wall .wcol.mid > .winfo{ margin-bottom: auto; } /* it stays with the date at the top */
 #app.display .wall .wcol.mid > .wdate{ margin-bottom: auto; } #app.display .wall .wcol.mid > .wdate ~ :last-child{ margin-bottom: auto; } /* the date frame keeps to the very top; the clock and the frames under it stay in the middle of what is left */
 /* The clock is what gives up room first. On a day with a donation more than usual (a פרנס היום) it gets smaller, down to a floor,
    and the minyanim and the donations keep their size; the day after, it is back at its full size by itself. Only when the clock

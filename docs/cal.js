@@ -363,12 +363,52 @@ var Cal = (function () {
     return { rd: rd, min: p.hh * 60 + p.mm + p.ss / 60, parts: p, ms: ms };
   }
 
+  /* ---------- the molad (mean new moon) of a Hebrew month, as the luach prints it: Jerusalem mean time, the civil day ---------- */
+  function molad(y, m) {
+    var n = hebLastMonth(y), idx = m >= 7 ? m - 7 : (n - 6) + (m - 1);
+    var months = floor((235 * y - 234) / 19) + idx, P = months * 765433 + 31524, day = floor(P / 25920), rem = mod(P, 25920), h = floor(rem / 1080), pt = rem % 1080;
+    return { dow: h < 6 ? mod(day + 6, 7) : mod(day, 7), hh: (h + 18) % 24, mm: floor(pt / 18), ch: pt % 18 };
+  }
+  function nextMonth(y, m) { return m === 6 ? { y: y + 1, m: 7 } : m === hebLastMonth(y) ? { y: y, m: 1 } : { y: y, m: m + 1 }; }
+  function prevMonth(y, m) { return m === 7 ? { y: y - 1, m: 6 } : m === 1 ? { y: y, m: hebLastMonth(y) } : { y: y, m: m - 1 }; }
+  /* The coming month whose molad is announced: from the Sunday before שבת מברכים until its Rosh Chodesh (none for Tishrei). */
+  function moladWeek(rd) {
+    var h = hebFromRD(rd), t = h.d === 1 ? { y: h.y, m: h.m } : nextMonth(h.y, h.m);
+    if (t.m === 7) return null;
+    var rc1 = rdFromHeb(t.y, t.m, 1), pm = prevMonth(t.y, t.m), first = hebMonthLength(pm.y, pm.m) === 30 ? rc1 - 1 : rc1;
+    var sm = (first - 1) - mod(first - 1 - 6, 7);
+    if (rd < sm - 6 || rd > rc1) return null;
+    var mo = molad(t.y, t.m); mo.y = t.y; mo.m = t.m; mo.name = monthName(t.y, t.m); return mo;
+  }
+  /* Tachanun, as most Chassidic shuls go: '' = said, 'day' = not said all day, 'mincha' = not said at Mincha (Shabbos, Yom Tov and Friday get '').
+     own: the shul's own days, [{m, d}] (a yahrzeit of its Rebbe …). */
+  function noTachanunDay(rd, israel, own) {
+    var o = baseInfo(rd, israel), h = o.heb, m = h.m, d = h.d, adar = hebLeap(h.y) ? 13 : 12, i;
+    if (o.roshChodesh || o.chanukah || o.yomtov || o.cholHamoed) return true;
+    if (m === 1) return true; /* all of Nisan */
+    if (m === 2 && (d === 14 || d === 18)) return true; /* Pesach Sheni, Lag BaOmer */
+    if (m === 3 && d <= 12) return true; /* Sivan until after the days of tashlumin */
+    if (m === 5 && (d === 9 || d === 15)) return true; /* Tisha B'Av, Tu B'Av */
+    if (m === 6 && d === 29) return true; /* Erev Rosh Hashana */
+    if (m === 7 && d >= 9) return true; /* from Erev Yom Kippur to the end of Tishrei */
+    if (m === 11 && d === 15) return true; /* Tu BiShvat */
+    if ((m === 12 || m === adar) && (d === 14 || d === 15)) return true; /* Purim, Shushan Purim, Purim Katan */
+    for (i = 0; own && i < own.length; i++) if (own[i].m === m && own[i].d === d) return true;
+    return false;
+  }
+  function tachanun(rd, israel, own) {
+    var o = baseInfo(rd, israel);
+    if (o.shabbos || o.yomtov || mod(rd, 7) === 5) return noTachanunDay(rd, israel, own) && !o.shabbos && !o.yomtov ? 'day' : '';
+    if (noTachanunDay(rd, israel, own)) return 'day';
+    var t = baseInfo(rd + 1, israel);
+    return noTachanunDay(rd + 1, israel, own) || t.yomtov || o.erevYT ? 'mincha' : '';
+  }
   return {
     mod: mod, rdFromGreg: rdFromGreg, gregFromRD: gregFromRD, rdFromHeb: rdFromHeb, hebFromRD: hebFromRD, hebLeap: hebLeap,
     hebMonthLength: hebMonthLength, hebNewYear: hebNewYear, gematria: gematria, monthName: monthName, formatHeb: formatHeb,
     DAY_NAMES: DAY_NAMES, DAY_SHORT: DAY_SHORT, PARSHIOS: PARSHIOS, LABELS: LABELS, parshaForShabbos: parshaForShabbos, parshaOfWeek: parshaOfWeek,
     dayInfo: dayInfo, dayType: dayType, DAY_TYPES: DAY_TYPES, zmanim: zmanim, ZMAN_NAMES: ZMAN_NAMES,
-    tzParts: tzParts, tzOffsetMin: tzOffsetMin, epochFromWall: epochFromWall, nowInTz: nowInTz
+    tzParts: tzParts, tzOffsetMin: tzOffsetMin, epochFromWall: epochFromWall, nowInTz: nowInTz, molad: molad, moladWeek: moladWeek, tachanun: tachanun
   };
 })();
 if (typeof module !== 'undefined') module.exports = Cal;
