@@ -369,6 +369,19 @@ var Cal = (function () {
     var months = floor((235 * y - 234) / 19) + idx, P = months * 765433 + 31524, day = floor(P / 25920), rem = mod(P, 25920), h = floor(rem / 1080), pt = rem % 1080;
     return { dow: h < 6 ? mod(day + 6, 7) : mod(day, 7), hh: (h + 18) % 24, mm: floor(pt / 18), ch: pt % 18 };
   }
+  /* The molad as a moment (ms since 1970, UTC): the luach's molad is Jerusalem mean time, 2:20:56 ahead of UTC (KosherJava, Hebcal). */
+  function moladMs(y, m) {
+    var n = hebLastMonth(y), idx = m >= 7 ? m - 7 : (n - 6) + (m - 1);
+    var months = floor((235 * y - 234) / 19) + idx, P = months * 765433 + 31524, day = floor(P / 25920), rem = mod(P, 25920);
+    var rdEve = HEBREW_EPOCH + day - 2; /* the civil day whose 6 pm begins the molad's Hebrew day */
+    return (rdEve - RD_EPOCH_MS) * 86400000 + 18 * 3600000 + rem * 10000 / 3 - (2 * 60 + 20.94) * 60000;
+  }
+  /* Kiddush Levana for the month (y, m): from 7 days after the molad (or 3, as the shul goes) until halfway to the next molad
+     (Rema / Maharil, 14 days 18:22) or 15 days (Shulchan Aruch). Moments in ms. */
+  function kiddushLevana(y, m, startDays, endRule) {
+    var mo = moladMs(y, m);
+    return { molad: mo, start: mo + (startDays == null ? 7 : startDays) * 86400000, end: mo + (endRule === '15' ? 15 * 86400000 : 382716.5 * 10000 / 3) };
+  }
   function nextMonth(y, m) { return m === 6 ? { y: y + 1, m: 7 } : m === hebLastMonth(y) ? { y: y, m: 1 } : { y: y, m: m + 1 }; }
   function prevMonth(y, m) { return m === 7 ? { y: y - 1, m: 6 } : m === 1 ? { y: y, m: hebLastMonth(y) } : { y: y, m: m - 1 }; }
   /* The coming month whose molad is announced: from the Sunday before שבת מברכים until its Rosh Chodesh (none for Tishrei). */
@@ -408,7 +421,7 @@ var Cal = (function () {
     hebMonthLength: hebMonthLength, hebNewYear: hebNewYear, gematria: gematria, monthName: monthName, formatHeb: formatHeb,
     DAY_NAMES: DAY_NAMES, DAY_SHORT: DAY_SHORT, PARSHIOS: PARSHIOS, LABELS: LABELS, parshaForShabbos: parshaForShabbos, parshaOfWeek: parshaOfWeek,
     dayInfo: dayInfo, dayType: dayType, DAY_TYPES: DAY_TYPES, zmanim: zmanim, ZMAN_NAMES: ZMAN_NAMES,
-    tzParts: tzParts, tzOffsetMin: tzOffsetMin, epochFromWall: epochFromWall, nowInTz: nowInTz, molad: molad, moladWeek: moladWeek, tachanun: tachanun
+    tzParts: tzParts, tzOffsetMin: tzOffsetMin, epochFromWall: epochFromWall, nowInTz: nowInTz, molad: molad, moladMs: moladMs, moladWeek: moladWeek, kiddushLevana: kiddushLevana, tachanun: tachanun
   };
 })();
 if (typeof module !== 'undefined') module.exports = Cal;

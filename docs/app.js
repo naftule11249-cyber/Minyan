@@ -217,6 +217,7 @@
     if (!isNaN(z.sunset) && n.min >= z.sunset) hebLine += ' · ' + S().tonight + ': ' + Cal.formatHeb(Cal.hebFromRD(rd + 1));
     var chips = info.labels.map(function (l) { return el('span', { class: 'chip', text: l }); }), sched = scheduleFor(rd);
     if (lobby && sched.override) chips.push(el('span', { class: 'chip', text: typeLabel(sched) }));
+    if (!lobby) { var aspT = aspText(n); if (aspT) chips.push(el('span', { class: 'chip asp', text: aspT })); } /* NYC parking: on the app, not the hallway screen */
     /* the hallway screen has no top line unless Hallway screen → "The top line" asks for one: the time is on the clock face, and the
        height goes to the minyanim */
     var topLine = !lobby || !!cfg.wallTopBar;
@@ -706,20 +707,43 @@
       return mo ? { m: mo, d: +m[1] } : null;
     }).filter(Boolean);
   }
+  /* NYC parking, for the app (not the hallway screen): '' or the line for today / tomorrow (from noon). Settings: aspLine (false = off). */
+  function aspText(n) {
+    if (cfg.aspLine === false || !n) return '';
+    if (Cal.mod(n.rd, 7) !== 0 && ASP_OFF.indexOf(MinyanEngine.isoDate(n.rd)) >= 0) return 'היינט קיין אלטערנעט סייד פארקינג';
+    if (n.min >= 720 && Cal.mod(n.rd + 1, 7) !== 0 && ASP_OFF.indexOf(MinyanEngine.isoDate(n.rd + 1)) >= 0) return 'מארגן קיין אלטערנעט סייד פארקינג';
+    return '';
+  }
+  /* Kiddush Levana: from a day before it starts "קידוש לבנה פון …", then "סוף זמן קידוש לבנה: …" until it ends. From 7 days after the molad
+     (klStart), until halfway to the next molad (klEnd 'half', the luach's usual) or 15 days ('15'). Local time of the shul. */
+  function kiddushLevanaText(now) {
+    var tz = loc().tz, n = Cal.nowInTz(now, tz), h = Cal.hebFromRD(n.rd), cand = [{ y: h.y, m: h.m }], k, i, t;
+    var pm = h.m === 7 ? { y: h.y - 1, m: 6 } : h.m === 1 ? { y: h.y, m: Cal.hebLeap(h.y) ? 13 : 12 } : { y: h.y, m: h.m - 1 }; cand.unshift(pm);
+    function when(ms) {
+      var p = Cal.nowInTz(ms, tz), hh = Math.floor(p.min / 60), mm = Math.floor(p.min % 60), hd = Cal.hebFromRD(p.rd), dw = Cal.mod(p.rd, 7);
+      var part = hh < 5 || hh >= 18 ? 'ביינאכט' : hh < 12 ? 'אינדערפרי' : 'נאכמיטאג';
+      var night = hh >= 18; if (night) hd = Cal.hebFromRD(p.rd + 1); /* in the evening the Hebrew date is the next day's: מוצאי שבת, ליל שבת */
+      var dn = night && dw === 6 ? 'מוצאי שבת' : night && dw === 5 ? 'ליל שבת קודש' : dw === 6 ? 'שבת קודש' : 'יום ' + Cal.DAY_SHORT[dw];
+      return dn + ' ' + Cal.gematria(hd.d) + ' ' + Cal.monthName(hd.y, hd.m) + ' ' + ((hh % 12) || 12) + ':' + (mm < 10 ? '0' : '') + mm + ' ' + part;
+    }
+    for (i = 0; i < cand.length; i++) {
+      t = cand[i]; k = Cal.kiddushLevana(t.y, t.m, cfg.klStart == null || cfg.klStart === '' ? 7 : +cfg.klStart, cfg.klEnd === '15' ? '15' : 'half');
+      if (now >= k.start - 86400000 && now < k.start) return 'קידוש לבנה פון ' + when(k.start);
+      if (now >= k.start && now < k.end) return 'סוף זמן קידוש לבנה: ' + when(k.end);
+    }
+    return '';
+  }
   function wallInfoLine(n) {
-    var out = [], rd = n.rd, dowT = Cal.mod(rd, 7);
+    var out = [], rd = n.rd;
     if (cfg.infoLine === true) {
       var t = Cal.tachanun(rd, !!cfg.israel, ownTachanunDays());
       if (t === 'day') out.push('אין אומרים תחנון'); else if (t === 'mincha') out.push('במנחה אין אומרים תחנון');
+      var kl = kiddushLevanaText(Date.now()); if (kl) out.push(kl);
       var mo = Cal.moladWeek(rd);
       if (mo) {
         var part = mo.hh < 5 || mo.hh >= 18 ? 'ביינאכט' : mo.hh < 12 ? 'אינדערפרי' : 'נאכמיטאג';
         out.push('מולד ' + mo.name + ': ' + (mo.dow === 6 ? 'שבת קודש' : 'יום ' + Cal.DAY_SHORT[mo.dow]) + ' ' + ((mo.hh % 12) || 12) + ':' + (mo.mm < 10 ? '0' : '') + mo.mm + ' ' + part + (mo.ch ? ' ו־' + mo.ch + (mo.ch === 1 ? ' חלק' : ' חלקים') : ''));
       }
-    }
-    if (cfg.aspLine === true) {
-      if (dowT !== 0 && ASP_OFF.indexOf(MinyanEngine.isoDate(rd)) >= 0) out.push('היינט קיין אלטערנעט סייד פארקינג');
-      else if (n.min >= 720 && Cal.mod(rd + 1, 7) !== 0 && ASP_OFF.indexOf(MinyanEngine.isoDate(rd + 1)) >= 0) out.push('מארגן קיין אלטערנעט סייד פארקינג');
     }
     if (!out.length) return null;
     var kids = []; out.forEach(function (x, i) { if (i) kids.push(el('i', { 'aria-hidden': 'true', text: '·' })); kids.push(el('span', { text: x })); });
@@ -1771,7 +1795,9 @@
     fDispSize.value = String(d.displayScale || 100); if (!fDispSize.value) fDispSize.value = '100';
     cLook.body.appendChild(el('div', { class: 'fields' }, [field('Hallway screen (TV): the largest size it may use. The screen fits itself to the TV on its own and is usually already at this size; pick a smaller one to leave more air around the lists', fDispSize)]));
     cZman.body.appendChild(el('div', { class: 'field' }, [el('label', { text: 'Countdown box ("הזמן הבא"): the next of these zmanim still ahead today' }), el('div', { class: 'chipset' }, COUNTDOWN_KEYS.map(function (k) { return chk('cd-' + k, countdownKeysOf(d).indexOf(k) >= 0, Cal.ZMAN_NAMES[k]); }))]));
-    cZman.body.appendChild(el('div', { class: 'checks' }, [chk('f-infoline', d.infoLine === true, 'Hallway screen: a small line under the date, when it applies: "אין אומרים תחנון" (or only at Mincha), and the molad in the week of Shabbos Mevarchim'), chk('f-asp', d.aspLine === true, 'Hallway screen: "no alternate side parking" today, or tomorrow from noon (New York City\'s holiday calendar; not snow days)')]));
+    cZman.body.appendChild(el('div', { class: 'checks' }, [chk('f-infoline', d.infoLine === true, 'Hallway screen: a small line under the date, when it applies: "אין אומרים תחנון" (or only at Mincha), the molad in the week of Shabbos Mevarchim, and Kiddush Levana (from, then until)'), chk('f-asp', d.aspLine !== false, 'App (not the hallway screen): "no alternate side parking" today, or tomorrow from noon (New York City\'s holiday calendar; not snow days)')]));
+    var fKlStart = inp('f-klstart', d.klStart == null || d.klStart === '' ? 7 : d.klStart, { type: 'number', min: '3', max: '7', inputmode: 'numeric' }), fKlEnd = el('select', { id: 'f-klend' }, [el('option', { value: 'half', text: 'Halfway to the next molad (Rema / Maharil: 14 days 18 hours 22 minutes), as most luchos print' }), el('option', { value: '15', text: '15 days after the molad (Shulchan Aruch)' })]); fKlEnd.value = d.klEnd === '15' ? '15' : 'half';
+    cZman.body.appendChild(el('div', { class: 'fields' }, [field('Kiddush Levana (on the line under the date): from how many days after the molad', fKlStart), field('Kiddush Levana: until', fKlEnd)]));
     cZman.body.appendChild(el('div', { class: 'fields' }, [field('The shul\'s own days without Tachanun (Hebrew dates, e.g. "21 Kislev, 26 Av"; the usual days are already in)', inp('f-tachown', d.tachanunDays || '', { placeholder: '21 Kislev, 26 Av' }))]));
     cZman.body.appendChild(el('div', { class: 'checks' }, [chk('f-israel', d.israel, 'Eretz Yisroel calendar (one-day Yom Tov)'), chk('f-weekly', d.weeklyEarliest, 'Weekday zman-based times use the earliest sunset of the week (Sun–Thu)'), chk('f-24', d.clock24, '24-hour clock'), chk('f-tzeis', d.showTzeis !== false, 'Show צאת הכוכבים (the board\'s nightfall) in the zmanim list'), chk('f-rt', d.showRT, 'Show Rabbeinu Tam (72 minutes after sunset) in the zmanim list; hidden by itself while nightfall is 72 and צאת הכוכבים is shown'), chk('f-60', d.show60 !== false, 'Show 60 מינוט אחר השקיעה in the zmanim list')]));
     if (mode !== 'artifact') cSec.body.appendChild(el('div', { class: 'fields' }, [field('New PIN for the admin page', fPin, el('span', { class: 'hint', text: 'Stored scrambled (hashed), so it cannot be read from the site files. It keeps strangers out of the admin page; what everyone else sees can only be changed with the GitHub token on the Publish tab, which stays on the device that entered it.' }))]));
@@ -3901,7 +3927,7 @@
       out.tzeisDeg = +fTzeisDeg.value || 8.5;
       out.minchaGedola = fMinchag.value;
       out.amidahMinutes = fAmidah.value === '' ? 15 : Math.max(0, Math.min(60, +fAmidah.value || 0));
-      out.infoLine = !!(document.getElementById('f-infoline') || {}).checked; out.aspLine = !!(document.getElementById('f-asp') || {}).checked; out.tachanunDays = ((document.getElementById('f-tachown') || {}).value || '').trim();
+      out.infoLine = !!(document.getElementById('f-infoline') || {}).checked; out.aspLine = !!(document.getElementById('f-asp') || {}).checked; out.klStart = Math.max(3, Math.min(7, +((document.getElementById('f-klstart') || {}).value) || 7)); out.klEnd = ((document.getElementById('f-klend') || {}).value) === '15' ? '15' : 'half'; out.tachanunDays = ((document.getElementById('f-tachown') || {}).value || '').trim();
       out.tefillaNudge = fNudge.value === '' ? 2 : Math.max(0, Math.min(5, +fNudge.value || 0));
       out.israel = $('#f-israel').checked; out.weeklyEarliest = $('#f-weekly').checked; out.clock24 = $('#f-24').checked; out.showRT = $('#f-rt').checked; out.show60 = $('#f-60').checked; out.showTzeis = $('#f-tzeis').checked;
       delete out.pin;
@@ -4129,7 +4155,7 @@
     function few(list) { return list.slice(0, 5).join('; ') + (list.length > 5 ? ' … (' + list.length + ')' : ''); }
     (a.tefillos || []).concat(b.tefillos || []).forEach(function (t) { names[t.id] = t.name; });
     [['name', 'Shul name'], ['rooms', 'Rooms'], ['palette', 'Colors'], ['lang', 'Board labels'], ['bigTime', 'Big number'], ['displayScale', 'Hallway screen size'], ['wallLook', 'Hallway screen colours'], ['nextTemplate', 'Next-minyan panel'], ['wallWindow', 'What the hallway screen lists'], ['nextMark', 'When the next minyan is marked'], ['pageSeconds', 'Seconds on each page'], ['countTo', 'What the countdown runs to'], ['dateFormat', 'Date format'], ['nowMinutes', '"Now" minutes'], ['countdownZmanim', 'Countdown zmanim'],
-      ['candles', 'Candle lighting minutes'], ['tzeisMinutes', 'Nightfall minutes'], ['tzeisDeg', 'Nightfall degrees'], ['minchaGedola', 'Mincha gedola'], ['amidahMinutes', 'Minutes from הודו to שמונה עשרה'], ['tefillaNudge', 'Minutes a Shacharis moves earlier to make sof zman tefilla'], ['infoLine', 'Line under the date (Tachanun, molad)'], ['aspLine', 'Alternate side parking line'], ['tachanunDays', 'The shul\'s own days without Tachanun'], ['israel', 'Eretz Yisroel calendar'], ['weeklyEarliest', 'Weekly earliest sunset'], ['clock24', '24-hour clock'],
+      ['candles', 'Candle lighting minutes'], ['tzeisMinutes', 'Nightfall minutes'], ['tzeisDeg', 'Nightfall degrees'], ['minchaGedola', 'Mincha gedola'], ['amidahMinutes', 'Minutes from הודו to שמונה עשרה'], ['tefillaNudge', 'Minutes a Shacharis moves earlier to make sof zman tefilla'], ['infoLine', 'Line under the date (Tachanun, molad, Kiddush Levana)'], ['aspLine', 'Alternate side parking on the app'], ['klStart', 'Kiddush Levana from (days after the molad)'], ['klEnd', 'Kiddush Levana until'], ['tachanunDays', 'The shul\'s own days without Tachanun'], ['israel', 'Eretz Yisroel calendar'], ['weeklyEarliest', 'Weekly earliest sunset'], ['clock24', '24-hour clock'],
       ['showTzeis', 'Show צאת הכוכבים'], ['showRT', 'Show Rabbeinu Tam'], ['show60', 'Show 60 minutes'], ['siteUrl', 'Website address'], ['logo', 'Logo'], ['wallLogo', 'Logo on the clock face'], ['wallClock', 'The clock on the hallway screen'], ['wallClockHands', 'Hands of the hallway clock'], ['wallClockNums', 'Numbers of the hallway clock'], ['wallClockFrame', 'Frame of the hallway clock'], ['wallTopBar', 'Top line of the hallway screen'], ['nextPanel', 'Next-minyan panel on the hallway screen'], ['nextHold', 'Minutes the next-minyan panel stays on a minyan'], ['notifyUrl', 'Notification service'], ['smsNumber', 'SMS number'], ['smsLang', 'Text reply language'],
       ['sponsorSeconds', 'Sponsor seconds'], ['remoteConfigUrl', 'Central schedule URL'], ['location', 'Location'], ['pinHash', 'PIN'], ['pin', 'PIN']].forEach(function (f) {
       if (same(a[f[0]], b[f[0]])) return;
@@ -4209,7 +4235,7 @@
   /* the settings the admin form fills in by itself, so a published file that never had them does not look changed */
   function withDefaults(c) {
     var o = clone(c), tz = (o.location || {}).tz || '';
-    var d = { palette: 'shul', lang: 'he', bigTime: 'start', dateFormat: /^America\//.test(tz) ? 'mdy' : 'dmy', nowMinutes: 20, sponsorSeconds: 8, tzeisDeg: 8.5, candles: 18, minchaGedola: 'later', displayScale: 100, smsLang: 'auto', amidahMinutes: 15, tefillaNudge: 2, infoLine: false, aspLine: false, tachanunDays: '', wallLogo: '', wallClock: '', wallClockHands: 'dark', wallClockNums: 'dark', wallClockFrame: 'rim', wallTopBar: false, dayTefilla: {}, nextPanel: true, nextHold: 0, nextMark: 0, pageSeconds: 8, countTo: '', donationKinds: DONATION_KINDS, wallLook: {}, wallWindow: { mode: 'day', before: 180, after: 20, neverEmpty: true } };
+    var d = { palette: 'shul', lang: 'he', bigTime: 'start', dateFormat: /^America\//.test(tz) ? 'mdy' : 'dmy', nowMinutes: 20, sponsorSeconds: 8, tzeisDeg: 8.5, candles: 18, minchaGedola: 'later', displayScale: 100, smsLang: 'auto', amidahMinutes: 15, tefillaNudge: 2, infoLine: false, aspLine: true, klStart: 7, klEnd: 'half', tachanunDays: '', wallLogo: '', wallClock: '', wallClockHands: 'dark', wallClockNums: 'dark', wallClockFrame: 'rim', wallTopBar: false, dayTefilla: {}, nextPanel: true, nextHold: 0, nextMark: 0, pageSeconds: 8, countTo: '', donationKinds: DONATION_KINDS, wallLook: {}, wallWindow: { mode: 'day', before: 180, after: 20, neverEmpty: true } };
     Object.keys(d).forEach(function (k) { if (o[k] == null || o[k] === '') o[k] = d[k]; });
     /* settings saved before "by number" existed have no numbers for it: they stand at the usual ones, and are not a change */
     if (o.wallWindow && typeof o.wallWindow === 'object') { if (o.wallWindow.next == null) o.wallWindow.next = 6; if (o.wallWindow.recent == null) o.wallWindow.recent = 2; }
