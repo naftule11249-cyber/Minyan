@@ -654,7 +654,6 @@
          run has ended (a 12:00 Maariv after "every 15 minutes, 10:30–11:30"). Such a tile used to stand above the lines. */
       var lines = runs.filter(function (r) { return r.items.length >= 2; }), lastEnd = lines.reduce(function (m, r) { return Math.max(m, r.s.to); }, -Infinity);
       tiles.forEach(function (e) { (lines.length && e.start > lastEnd ? late : grid).appendChild(wallTile(e, t, st(e), marks[list.indexOf(e)])); });
-      if (grid.querySelector('.tagged')) grid.className += ' has-tag'; /* room above the first row for a ותיקין badge, clear of the frame's title */
       if (grid.children.length) nodes.push(grid);
       lines.forEach(function (r) {
         nodes.push(el('div', { class: 'runline' + (r.s.to <= Cal.nowInTz(now, loc().tz).min ? ' past' : '') }, [
@@ -691,7 +690,7 @@
     return keyMs(e) - now <= +m * 60000;
   }
   function wallTile(e, t, st, mark) {
-    /* a plain minyan's note (מנין ותיקין) is a gold badge on the tile's top edge with a gold stripe down its side: the tile keeps its size and its הודו line */
+    /* a plain minyan's note (מנין ותיקין) is written along a strip down the tile's left side: the tile keeps its size and its הודו line */
     var tag = e.note && !e.gold ? e.note : '';
     return el('div', { class: 'tile' + (st ? ' ' + st : '') + (mark ? ' marked' : '') + (tag ? ' tagged' : '') + (t.kind === 'event' ? ' event' : '') + (e.big ? ' big' : '') + (e.gold ? ' gold' : ''), 'data-note': tag || null }, [
       el('div', { class: 'room', text: e.room || t.name }),
