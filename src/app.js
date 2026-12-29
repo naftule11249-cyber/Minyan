@@ -217,7 +217,7 @@
     if (!isNaN(z.sunset) && n.min >= z.sunset) hebLine += ' · ' + S().tonight + ': ' + Cal.formatHeb(Cal.hebFromRD(rd + 1));
     var chips = info.labels.map(function (l) { return el('span', { class: 'chip', text: l }); }), sched = scheduleFor(rd);
     if (lobby && sched.override) chips.push(el('span', { class: 'chip', text: typeLabel(sched) }));
-    if (!lobby) { var aspT = aspText(n); if (aspT) chips.push(el('span', { class: 'chip asp', text: aspT })); } /* NYC parking: on the app, not the hallway screen */
+    if (!lobby) { var aspT = aspText(n); if (aspT) chips.push(el('span', { class: 'chip asp', dir: 'ltr', text: aspT })); } /* NYC parking: on the app, not the hallway screen */
     /* the hallway screen has no top line unless Hallway screen → "The top line" asks for one: the time is on the clock face, and the
        height goes to the minyanim */
     var topLine = !lobby || !!cfg.wallTopBar;
@@ -710,8 +710,8 @@
   /* NYC parking, for the app (not the hallway screen): '' or the line for today / tomorrow (from noon). Settings: aspLine (false = off). */
   function aspText(n) {
     if (cfg.aspLine === false || !n) return '';
-    if (Cal.mod(n.rd, 7) !== 0 && ASP_OFF.indexOf(MinyanEngine.isoDate(n.rd)) >= 0) return 'היינט קיין אלטערנעט סייד פארקינג';
-    if (n.min >= 720 && Cal.mod(n.rd + 1, 7) !== 0 && ASP_OFF.indexOf(MinyanEngine.isoDate(n.rd + 1)) >= 0) return 'מארגן קיין אלטערנעט סייד פארקינג';
+    if (Cal.mod(n.rd, 7) !== 0 && ASP_OFF.indexOf(MinyanEngine.isoDate(n.rd)) >= 0) return 'No alternate side parking today';
+    if (n.min >= 720 && Cal.mod(n.rd + 1, 7) !== 0 && ASP_OFF.indexOf(MinyanEngine.isoDate(n.rd + 1)) >= 0) return 'No alternate side parking tomorrow';
     return '';
   }
   /* Kiddush Levana: from a day before it starts "קידוש לבנה פון …", then "סוף זמן קידוש לבנה: …" until it ends. From 7 days after the molad
