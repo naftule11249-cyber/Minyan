@@ -805,6 +805,16 @@
       var a = 0.75, z = 2.8, k2; for (k2 = 0; k2 < 10; k2++) { var m2 = (a + z) / 2; sbl.style.fontSize = m2 + 'em'; if (overflow() <= 1) a = m2; else z = m2; } sbl.style.fontSize = a + 'em'; /* as large as its column lets it be: smaller when room is short, larger when there is room to spare */
       over = overflow();
     }
+    /* the מנין ותיקין strip on a tile's side: as wide as the room between the tile's edge and its lettering lets it be (1.05–1.5rem), so it is full size where
+       there is space and smaller in a narrow tile, never over the lettering */
+    Array.prototype.forEach.call(main.querySelectorAll('.tile.tagged'), function (t) {
+      t.style.removeProperty('--strip'); t.style.paddingLeft = '';
+      var tb = t.getBoundingClientRect(), rem = parseFloat(getComputedStyle(html).fontSize) || 16, gap = Infinity;
+      Array.prototype.forEach.call(t.querySelectorAll('.room, .time, .ms'), function (e) { var r = document.createRange(); r.selectNodeContents(e); var q = r.getBoundingClientRect(); if (q.width) gap = Math.min(gap, q.left - tb.left); });
+      if (gap === Infinity) return;
+      t.style.setProperty('--strip', (Math.max(1.05 * rem, Math.min(1.5 * rem, gap - 5)) / rem).toFixed(3) + 'rem');
+      if (gap - 5 < 1.05 * rem) t.style.paddingLeft = (parseFloat(getComputedStyle(t).paddingLeft) + 2 * (1.05 * rem + 5 - gap)).toFixed(1) + 'px'; /* a very narrow tile: its lettering moves over just enough to clear the strip */
+    });
     /* the day's line keeps to one line: a long name is set a little smaller rather than broken in two */
     Array.prototype.forEach.call(main.querySelectorAll('.wline .wl-txt'), function (t) { var f = 1, k; t.style.fontSize = ''; for (k = 0; k < 10 && t.scrollWidth > t.clientWidth + 1; k++) { f *= 0.95; t.style.fontSize = (1.7 * f).toFixed(3) + 'rem'; } });
     /* the date frame at the top too: on a narrow column (Shabbos) or a long parsha it is set a little smaller rather than run past its frame */
