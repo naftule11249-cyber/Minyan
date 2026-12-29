@@ -690,15 +690,15 @@
     return keyMs(e) - now <= +m * 60000;
   }
   function wallTile(e, t, st, mark) {
-    /* a plain minyan's note (מנין ותיקין) is a tab under the tile, as סוף זמן תפילה, a little larger; a gold minyan keeps its note inside */
+    /* a plain minyan's note (מנין ותיקין) is a gold band along the bottom of its tile, inside it: nothing hangs into the next row and the row's tiles keep one size */
     var tag = e.note && !e.gold ? e.note : '';
-    return el('div', { class: 'tile' + (st ? ' ' + st : '') + (mark || tag ? ' marked' : '') + (tag ? ' tagged' : '') + (t.kind === 'event' ? ' event' : '') + (e.big ? ' big' : '') + (e.gold ? ' gold' : '') }, [
+    return el('div', { class: 'tile' + (st ? ' ' + st : '') + (mark ? ' marked' : '') + (tag ? ' tagged' : '') + (t.kind === 'event' ? ' event' : '') + (e.big ? ' big' : '') + (e.gold ? ' gold' : '') }, [
       el('div', { class: 'room', text: e.room || t.name }),
       bigIsMilestone(t) ? el('div', { class: 'ms num pre', text: startLabel(t) + ' ' + fmtTime(e.start) }) : null,
       el('div', { class: 'time num', text: fmtTime(bigIsMilestone(t) ? e.milestone : e.start) }),
       t.milestone && !bigIsMilestone(t) ? el('div', { class: 'ms num', text: t.milestone + ' ' + fmtTime(e.milestone) }) : null,
-      e.note && !tag ? el('div', { class: 'note', text: e.note }) : null,
-      mark || tag ? el('div', { class: 'mark' + (tag ? ' tag' : ''), text: tag && mark ? tag + ' · ' + mark : tag || mark }) : null]);
+      e.note ? el('div', { class: 'note' + (tag ? ' band' : ''), text: e.note }) : null,
+      mark ? el('div', { class: 'mark', text: mark }) : null]);
   }
   /* the hallway screen: only the next three zmanim, large; the first of them carries the countdown. Once the day's are over they come
      from tomorrow, and a tomorrow one that fills the row late in the day is marked. */
