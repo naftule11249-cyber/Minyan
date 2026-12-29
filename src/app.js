@@ -751,13 +751,15 @@
   }
   function wallTile(e, t, st, mark) {
     /* a plain minyan's note (מנין ותיקין) is written along a strip down the tile's left side: the tile keeps its size and its הודו line */
-    var tag = e.note && !e.gold ? e.note : '';
+    /* the zman marks (סוף זמן תפילה, חצות, מנחה גדולה) go on the same strip, so no tab hangs under the tile */
+    var tag = e.gold ? '' : [e.note || '', mark || ''].filter(Boolean).join(' · ');
+    if (tag) mark = '';
     return el('div', { class: 'tile' + (st ? ' ' + st : '') + (mark ? ' marked' : '') + (tag ? ' tagged' : '') + (t.kind === 'event' ? ' event' : '') + (e.big ? ' big' : '') + (e.gold ? ' gold' : ''), 'data-note': tag || null }, [
       el('div', { class: 'room', text: e.room || t.name }),
       bigIsMilestone(t) ? el('div', { class: 'ms num pre', text: startLabel(t) + ' ' + fmtTime(e.start) }) : null,
       el('div', { class: 'time num', text: fmtTime(bigIsMilestone(t) ? e.milestone : e.start) }),
       t.milestone && !bigIsMilestone(t) ? el('div', { class: 'ms num', text: t.milestone + ' ' + fmtTime(e.milestone) }) : null,
-      e.note ? el('div', { class: 'note' + (tag ? ' band' : ''), text: e.note }) : null,
+      e.note ? el('div', { class: 'note' + (tag && e.note ? ' band' : ''), text: e.note }) : null,
       mark ? el('div', { class: 'mark', text: mark }) : null]);
   }
   /* the hallway screen: only the next three zmanim, large; the first of them carries the countdown. Once the day's are over they come
@@ -868,11 +870,16 @@
     /* the מנין ותיקין strip on a tile's side: as wide as the room between the tile's edge and its lettering lets it be (1.05–1.5rem), so it is full size where
        there is space and smaller in a narrow tile, never over the lettering */
     Array.prototype.forEach.call(main.querySelectorAll('.tile.tagged'), function (t) {
-      t.style.removeProperty('--strip'); t.style.paddingLeft = '';
+      t.style.removeProperty('--strip'); t.style.removeProperty('--stripk'); t.style.paddingLeft = '';
       var tb = t.getBoundingClientRect(), rem = parseFloat(getComputedStyle(html).fontSize) || 16, gap = Infinity;
       Array.prototype.forEach.call(t.querySelectorAll('.room, .time, .ms'), function (e) { var r = document.createRange(); r.selectNodeContents(e); var q = r.getBoundingClientRect(); if (q.width) gap = Math.min(gap, q.left - tb.left); });
       if (gap === Infinity) return;
       t.style.setProperty('--strip', (Math.max(1.05 * rem, Math.min(1.5 * rem, gap - 5 - .22 * rem)) / rem).toFixed(3) + 'rem');
+      /* a long word (סוף זמן תפילה) is set smaller rather than cut off at the tile's ends */
+      var sw = parseFloat(t.style.getPropertyValue('--strip')) * rem, cv = fitLobby.cv || (fitLobby.cv = document.createElement('canvas')), cx = cv.getContext('2d');
+      cx.font = '800 ' + (sw * .63).toFixed(1) + 'px ' + getComputedStyle(t).fontFamily;
+      var need = cx.measureText(t.getAttribute('data-note') || '').width * 1.04 + .5 * rem, room = tb.height - .44 * rem;
+      if (need > room) t.style.setProperty('--stripk', (room / need).toFixed(3));
       if (gap - 5 - .22 * rem < 1.05 * rem) t.style.paddingLeft = (parseFloat(getComputedStyle(t).paddingLeft) + 2 * (1.27 * rem + 5 - gap)).toFixed(1) + 'px'; /* a very narrow tile: its lettering moves over just enough to clear the strip */
     });
     /* the day's line keeps to one line: a long name is set a little smaller rather than broken in two */
