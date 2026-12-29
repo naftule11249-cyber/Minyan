@@ -999,7 +999,7 @@ html.lobby, html.lobby body { height: 100%; overflow: hidden; }
 #app.display .wall .grid > .tile.gold .note{ font-size: 1.3rem; font-weight: 800; line-height: 1.25; margin: .3rem -.3rem -.35rem; padding: .12rem .15rem .2rem; border-radius: 0 0 .5rem .5rem; background: rgba(40, 24, 6, .72); color: #fff6d8; opacity: 1; }
 #app.display .wall .tile .mark { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); white-space: nowrap; background: var(--panel); border: 1px solid var(--gold); border-top: 0;
   color: var(--accent); font-size: .78rem; line-height: 1.15; font-weight: 700; padding: 0 .55rem .1rem; border-radius: 0 0 .5rem .5rem; } /* a tab growing out of the tile's own bottom edge, so it belongs to that tile and the tile stays the size of the rest */
-#app.display .wall .tile .mark.tag { font-size: .95rem; padding: 0 .65rem .12rem; } /* a minyan's own note (מנין ותיקין): the same tab, a little larger */
+#app.display .wall .tile .mark.tag { font-size: 1.3rem; font-weight: 800; line-height: 1.2; padding: .05rem .8rem .18rem; background: linear-gradient(180deg, #f3e4b8, #e6cd8c); border: 2px solid #c9a449; border-top: 0; color: #3a2a12; } /* a minyan's own note (מנין ותיקין): the same tab, a little larger */
 #app.display .wall .tile.next { background: var(--w-nextBg, linear-gradient(180deg, var(--live), var(--live-2))); color: var(--w-nextInk, #fff); }
 #app.display .wall .tile.next::after, #app.display .wall .tile.now::after{ font-size: .8rem; top: -.6rem; padding: .05rem .5rem; }
 /* how a tile reads at a glance: still to come, the next one, the one davening now, the one that just went, and the earlier ones */
