@@ -227,6 +227,15 @@ var MinyanEngine = (function () {
        starts that much earlier on its own, so it makes it: 1 minute short -> 1 minute earlier, 2 -> 2. Further off it stays as written.
        Weekdays only, as the "last minyan before סוף זמן תפילה" mark: on Shabbos and Yom Tov the davening runs at another pace.
        Settings: tefillaNudge = the most minutes it may move (default 2, 0 = never). */
+    /* A one-day change (typed or texted) that keeps a minyan at the time and room the regular schedule has it keeps that minyan's note
+       ("מנין ותיקין" …): the change usually only moves another row, and the note should not drop off with it. */
+    function keepNotes(list, t, info, rd, type) {
+      var k = kindFor(type, info, t), s, text = '', base = [];
+      while (k) { s = cfg.schedules && cfg.schedules[k]; if (s && s[t.id] && s[t.id].trim()) { text = s[t.id]; break; } k = fallbackFor(k, info); }
+      if (!text) return;
+      text.split('\n').forEach(function (line) { var p = parseLine(line, t); expand(p, rd, type).forEach(function (x) { if (x.note) base.push(x); }); });
+      list.forEach(function (e) { if (e.note) return; var m = base.filter(function (x) { return x.start === e.start && x.room === e.room; })[0]; if (m) e.note = m.note; });
+    }
     function nudgeMax() { var m = cfg.tefillaNudge; return m == null || m === '' || isNaN(+m) ? 2 : Math.max(0, Math.min(5, +m)); }
     function nudge(list, t, info, rd, tz) {
       var max = nudgeMax(), am = cfg.amidahMinutes == null || cfg.amidahMinutes === '' || isNaN(+cfg.amidahMinutes) ? 15 : Math.max(0, +cfg.amidahMinutes);
@@ -253,6 +262,7 @@ var MinyanEngine = (function () {
               zman: p.spec.kind === 'zman' ? p.spec.zman : '', zoff: p.spec.kind === 'zman' ? p.spec.offset : 0 }); /* the zman a single minyan goes by ("minchag", "sunset" …), for a screen that names it */
           });
         });
+        if (dt.texts[t.id].source === 'override' || dt.texts[t.id].source === 'roll') keepNotes(list, t, info, rd, dt.type);
         nudge(list, t, info, rd, tz);
         list.sort(function (a, b) { return a.start - b.start || rank(a.room) - rank(b.room); });
         byT[t.id] = list; tefOf[t.id] = t; all = all.concat(list);
