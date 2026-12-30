@@ -78,12 +78,13 @@ var MinyanEngine = (function () {
       for (i = 0; i < 5; i++) { v = zmanimFor(start + i)[zman]; if (!isNaN(v) && v < best) best = v; }
       return best;
     }
-    function resolveMin(spec, rd, type) {
+    function resolveMin(spec, rd, type, exact) {
       if (spec.kind === 'fixed') return spec.min;
       /* fricandles: this week's Friday candle lighting, so a Shabbos Mincha written as fricandles+35 matches the weekly sheet */
       var base = spec.zman === 'fricandles' ? zmanimFor(rd - Cal.mod(Cal.mod(rd, 7) - 5, 7)).candles : (cfg.weeklyEarliest && WEEKLY_TYPES[type]) ? weeklyBase(rd, spec.zman) : zmanimFor(rd)[spec.zman];
       if (isNaN(base) || !isFinite(base)) return NaN;
       var v = Math.round(base) + spec.offset; /* start from the zman as the zmanim list shows it (to the minute), then add the offset */
+      if (exact) exact.v = spec.round ? NaN : base + spec.offset; /* the unrounded time, for a ותיקין countdown that runs to the second */
       return spec.round ? (spec.roundUp ? Math.ceil(v / spec.round) : Math.floor(v / spec.round)) * spec.round : v;
     }
     /* the zman a line's "until"/"after" condition resolves to on day rd (NaN when the line has none) */
@@ -98,8 +99,8 @@ var MinyanEngine = (function () {
     function expand(p, rd, type) { return applyCond(p, expandAll(p, rd, type), rd, type); }
     function expandAll(p, rd, type) {
       if (!p || !p.spec) return [];
-      if (p.spec.kind !== 'series') { var st = resolveMin(p.spec, rd, type); return isNaN(st) ? [] : [{ start: st, room: p.room, note: p.note, big: !!p.big, gold: !!p.gold, msOff: p.msOff }]; }
-      var out = [], start = resolveMin(p.spec.start, rd, type);
+      var ex = {}; if (p.spec.kind !== 'series') { var st = resolveMin(p.spec, rd, type, ex); return isNaN(st) ? [] : [{ start: st, exact: ex.v, room: p.room, note: p.note, big: !!p.big, gold: !!p.gold, msOff: p.msOff }]; }
+      var out = [], start = resolveMin(p.spec.start, rd, type, ex);
       if (isNaN(start)) return out;
       var end = p.spec.end ? resolveMin(p.spec.end, rd, type) : NaN;
       if (p.spec.end && isNaN(end)) return out;
@@ -109,7 +110,7 @@ var MinyanEngine = (function () {
       var n = 0, m = start, limit = p.spec.count || 500, rnd = p.spec.start.round || 0, rUp = !!p.spec.start.roundUp, t;
       while (n < limit && n < 500 && (!p.spec.end || m <= end)) {
         t = rnd ? (rUp ? Math.ceil(m / rnd) : Math.floor(m / rnd)) * rnd : m;
-        if (!out.length || out[out.length - 1].start !== t) out.push({ start: t, room: p.rooms.length ? p.rooms[(p.byClock ? Math.floor(t / p.spec.every) : out.length) % p.rooms.length] : '', note: p.note, big: !!p.big, gold: !!p.gold, msOff: p.msOff });
+        if (!out.length || out[out.length - 1].start !== t) out.push({ start: t, exact: n === 0 && !rnd ? ex.v : undefined, room: p.rooms.length ? p.rooms[(p.byClock ? Math.floor(t / p.spec.every) : out.length) % p.rooms.length] : '', note: p.note, big: !!p.big, gold: !!p.gold, msOff: p.msOff });
         m += p.spec.every; n++;
       }
       return out;
@@ -245,7 +246,7 @@ var MinyanEngine = (function () {
       list.forEach(function (e) {
         var miss = e.milestone + am - lim, by = Math.ceil(miss - 1e-9);
         if (miss <= 0 || by > max) return;
-        e.movedFrom = e.start; e.movedBy = by; e.start -= by; e.milestone -= by; e.ms = Cal.epochFromWall(rd, e.start, tz);
+        e.movedFrom = e.start; e.movedBy = by; e.start -= by; e.milestone -= by; e.ms = Cal.epochFromWall(rd, e.start, tz); if (e.exactMs) e.exactMs -= by * 60000;
       });
     }
     function scheduleFor(rd) {
@@ -258,7 +259,7 @@ var MinyanEngine = (function () {
           /* a repeating line ("every 10 from … to …") marks its minyanim, so a screen can write the run as one line instead of a tile each */
           var run = p && p.spec && p.spec.kind === 'series' && items.length ? { id: t.id + ':' + li, every: p.spec.every, rooms: p.rooms || [], from: items[0].start, to: items[items.length - 1].start, count: items.length } : null;
           items.forEach(function (x) {
-            list.push({ tefilla: t, room: x.room, note: x.note, big: !!x.big, gold: !!x.gold, msOff: x.msOff, start: x.start, ms: Cal.epochFromWall(rd, x.start, tz), milestone: x.start + (x.msOff != null ? x.msOff : offset), rd: rd, series: run,
+            list.push({ tefilla: t, room: x.room, note: x.note, big: !!x.big, gold: !!x.gold, msOff: x.msOff, start: x.start, ms: Cal.epochFromWall(rd, x.start, tz), exactMs: x.exact != null && isFinite(x.exact) ? Cal.epochFromWall(rd, x.start, tz) + (x.exact - x.start) * 60000 : 0, milestone: x.start + (x.msOff != null ? x.msOff : offset), rd: rd, series: run,
               zman: p.spec.kind === 'zman' ? p.spec.zman : '', zoff: p.spec.kind === 'zman' ? p.spec.offset : 0 }); /* the zman a single minyan goes by ("minchag", "sunset" …), for a screen that names it */
           });
         });

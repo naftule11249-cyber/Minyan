@@ -70,7 +70,9 @@
   function bigIsMilestone(t) { return !!t.milestone && bigMode() === 'milestone'; }
   function startLabel(t) { return t.startLabel || (t.id === 'shacharis' ? 'ברכות' : 'התחלה'); }
   /* the moment a minyan counts from: its start, or its milestone when that is the big number */
-  function keyMs(e) { return bigIsMilestone(e.tefilla) ? e.ms + (+e.tefilla.offset || 0) * 60000 : e.ms; }
+  /* a ותיקין minyan goes by נץ to the second: its countdown runs to נץ-26 exactly, not to the minute the board shows */
+  function startMs(e) { return e.exactMs && /ותיקין/.test(e.note || '') ? e.exactMs : e.ms; }
+  function keyMs(e) { return bigIsMilestone(e.tefilla) ? e.ms + (+e.tefilla.offset || 0) * 60000 : startMs(e); }
   /* the zman countdown box: the next of the chosen zmanim still ahead today */
   var COUNTDOWN_DEFAULT = ['shema', 'tefilla', 'candles', 'sunset'], COUNTDOWN_KEYS = ['shemaMGA', 'shema', 'tefillaMGA', 'tefilla', 'chatzos', 'minchag', 'minchak', 'candles', 'sunset', 'tzeis', 'tzeis60', 'tzeis72'];
   /* ר״ת (72) is the same moment as the board's nightfall when that is set to 72 minutes: then it is left out everywhere */
@@ -124,7 +126,7 @@
      the tefilla's second time (הודו) where it has one. The panel is on the minyan its countdown runs to, so with הודו chosen it
      stays on a minyan until הודו, though the tiles already mark the one after it as next. */
   function countMs(e) {
-    if (cfg.countTo === 'start') return e.ms;
+    if (cfg.countTo === 'start') return startMs(e);
     if (cfg.countTo === 'milestone' && e.tefilla.milestone) return e.ms + (+e.tefilla.offset || 0) * 60000;
     return keyMs(e);
   }
@@ -269,7 +271,8 @@
         return card;
       })));
       if (!lobby && up.daysAhead > 0) next.appendChild(el('div', { class: 'when', text: (up.daysAhead === 1 ? S().tomorrow + ', ' : '') + S().days[up.sched.info.dow] + ' ' + Cal.formatHeb(up.sched.info.heb) }));
-      if (!lobby && e.note) next.appendChild(el('div', { class: 'when', text: e.note }));
+      var nTag = lobby ? '' : entryTag(e, up.sched) || (e.gold ? e.note || '' : '');
+      if (nTag) next.appendChild(el('div', { class: 'when' }, [el('span', { class: 'note tag', text: nTag })])); /* the gold label: מנין ותיקין, זמן תפילה, אחרון לחצות */
     } else {
       var heldLast = lobby ? heldMinyan(now, rd) : null;
       if (heldLast) { next.classList.add('held'); next.firstChild.textContent = S().nowMinyan; ui.countdownMs = heldLast.until; nextPanelFromTemplate(next, heldLast.entry, { daysAhead: 0, sched: heldLast.sched }, now, null); }
@@ -542,15 +545,16 @@
         /* on the board, more than two past minyanim fold behind a button (the lobby screen hides them outright) */
         var past = onBoard ? list.filter(function (e) { return entryState(e, now, up) === 'past'; }) : [], hidden = onBoard && !ui.showPast && past.length > KEEP_PAST && past.length < list.length ? past.slice(0, past.length - KEEP_PAST) : [], fold = hidden.length > 0; /* the last three past minyanim stay, dimmed */
         if (fold) sec.appendChild(el('button', { type: 'button', class: 'btn small foldbtn', text: S().showEarlier + ' (' + hidden.length + ')', onclick: function () { ui.showPast = true; render(); } }));
-        list.forEach(function (e) {
-          var st = entryState(e, now, up), cls = 'tile' + (st ? ' ' + st : '') + (t.kind === 'event' ? ' event' : '') + (e.big ? ' big' : '') + (e.gold ? ' gold' : '');
+        var bmarks = zmanMarksFor(t, list);
+        list.forEach(function (e, ei) {
+          var btag = entryTag0(e, bmarks[ei]), st = entryState(e, now, up), cls = 'tile' + (st ? ' ' + st : '') + (t.kind === 'event' ? ' event' : '') + (e.big ? ' big' : '') + (e.gold ? ' gold' : '');
           if (fold && hidden.indexOf(e) >= 0) return;
           var tile = el('div', { class: cls }, [
             el('div', { class: 'room', text: e.room || t.name }),
             bigIsMilestone(t) ? el('div', { class: 'ms num pre', text: startLabel(t) + ' ' + fmtTime(e.start) }) : null, /* chronological: ברכות above, הודו big below */
             el('div', { class: 'time num', text: fmtTime(bigIsMilestone(t) ? e.milestone : e.start) }),
             t.milestone && !bigIsMilestone(t) ? el('div', { class: 'ms num', text: t.milestone + ' ' + fmtTime(e.milestone) }) : null,
-            e.note ? el('div', { class: 'note', text: e.note }) : null]);
+            btag ? el('div', { class: 'note tag', text: btag }) : null]);
           if (canRemind && t.kind !== 'event') makeTappable(tile, e);
           grid.appendChild(tile);
         });
@@ -595,6 +599,7 @@
     return marks;
   }
   /* what a minyan's gold strip says: its own note (מנין ותיקין) and its zman mark, for the tiles and for the מנין הבא panel */
+  function entryTag0(e, mark) { return e.gold ? (e.note || '') : [e.note || '', mark || ''].filter(Boolean).join(' · '); }
   function entryTag(e, sched) {
     if (!e || !sched || e.gold) return '';
     var list = (sched.all || []).filter(function (x) { return x.tefilla === e.tefilla; }), m = list.length ? zmanMarksFor(e.tefilla, list) : {};
@@ -947,12 +952,13 @@
       var rows = el('div', { class: 'rows' }), past = x.list.filter(function (e) { return entryState(e, now, up) === 'past'; });
       var hidden = !ui.showPast && past.length > KEEP_PAST && past.length < x.list.length ? past.slice(0, past.length - KEEP_PAST) : [], fold = hidden.length > 0; /* the last three past minyanim stay, dimmed */
       if (fold) rows.appendChild(el('button', { type: 'button', class: 'btn small foldbtn', text: S().showEarlier + ' (' + hidden.length + ')', onclick: function () { ui.showPast = true; render(); } }));
-      x.list.forEach(function (e) {
-        var st = entryState(e, now, up);
+      var pmarks = zmanMarksFor(t, x.list); /* the same marks the hallway screen's gold strips carry: זמן תפילה, אחרון לחצות, מנחה גדולה */
+      x.list.forEach(function (e, ei) {
+        var st = entryState(e, now, up), tag = entryTag0(e, pmarks[ei]);
         if (fold && hidden.indexOf(e) >= 0) return;
         var big = bigIsMilestone(t), row = el('div', { class: 'row' + (st ? ' ' + st : '') + (t.kind === 'event' ? ' event' : '') + (e.big ? ' big' : '') + (e.gold ? ' gold' : '') }, [
           el('div', { class: 'rtime' }, [el('span', { class: 'time num', text: fmtTime(big ? e.milestone : e.start) }), t.milestone ? el('span', { class: 'ms num', text: big ? startLabel(t) + ' ' + fmtTime(e.start) : t.milestone + ' ' + fmtTime(e.milestone) }) : null]),
-          el('div', { class: 'rroom' }, [el('span', { class: 'room', text: e.room || t.name }), e.note ? el('span', { class: 'note', text: e.note }) : null]),
+          el('div', { class: 'rroom' }, [el('span', { class: 'room', text: e.room || t.name }), tag ? el('span', { class: 'note tag', text: tag }) : null]),
           st === 'next' ? el('span', { class: 'badge next', text: S().badgeNext }) : st === 'now' ? el('span', { class: 'badge now', text: S().badgeNow }) : null]);
         if (canRemind && t.kind !== 'event') makeTappable(row, e);
         rows.appendChild(row);

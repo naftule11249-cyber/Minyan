@@ -310,6 +310,8 @@ footer { max-width: 1120px; margin: 0 auto; padding-block: 0 30px; padding-left:
 .row .ms { font-size: .75rem; color: var(--muted); }
 .row .room { font-weight: 700; }
 .row .note { display: block; font-size: .78rem; color: var(--muted); }
+/* a minyan's note and zman mark (מנין ותיקין, זמן תפילה, אחרון לחצות): the hallway screen's gold strip, as a small gold label */
+.row .note.tag, .tile .note.tag, .when .note.tag { display: inline-block; width: fit-content; max-width: 100%; margin-top: 3px; padding: 1px 7px; border-radius: 5px; background: linear-gradient(180deg, #f3e4b8, #e6cd8c); color: #3a2a12; font-weight: 700; opacity: 1; font-size: .74rem; }
 .row.past { opacity: .45; }
 .row.now { background: color-mix(in srgb, var(--now) 12%, var(--panel)); }
 .row.next { background: color-mix(in srgb, var(--next) 14%, var(--panel)); border-inline-start: 4px solid var(--next); }
