@@ -956,10 +956,11 @@
       x.list.forEach(function (e, ei) {
         var st = entryState(e, now, up), tag = entryTag0(e, pmarks[ei]);
         if (fold && hidden.indexOf(e) >= 0) return;
-        var big = bigIsMilestone(t), row = el('div', { class: 'row' + (st ? ' ' + st : '') + (t.kind === 'event' ? ' event' : '') + (e.big ? ' big' : '') + (e.gold ? ' gold' : '') }, [
+        var big = bigIsMilestone(t), row = el('div', { class: 'row' + (tag ? ' tagged' : '') + (st ? ' ' + st : '') + (t.kind === 'event' ? ' event' : '') + (e.big ? ' big' : '') + (e.gold ? ' gold' : '') }, [
           el('div', { class: 'rtime' }, [el('span', { class: 'time num', text: fmtTime(big ? e.milestone : e.start) }), t.milestone ? el('span', { class: 'ms num', text: big ? startLabel(t) + ' ' + fmtTime(e.start) : t.milestone + ' ' + fmtTime(e.milestone) }) : null]),
-          el('div', { class: 'rroom' }, [el('span', { class: 'room', text: e.room || t.name }), tag ? el('span', { class: 'note tag', text: tag }) : null]),
-          st === 'next' ? el('span', { class: 'badge next', text: S().badgeNext }) : st === 'now' ? el('span', { class: 'badge now', text: S().badgeNow }) : null]);
+          el('div', { class: 'rroom' }, [el('span', { class: 'room', text: e.room || t.name })]),
+          st === 'next' ? el('span', { class: 'badge next', text: S().badgeNext }) : st === 'now' ? el('span', { class: 'badge now', text: S().badgeNow }) : null,
+          tag ? el('span', { class: 'note tag', text: tag }) : null]); /* the gold words at the row's far side, by the gold line */
         if (canRemind && t.kind !== 'event') makeTappable(row, e);
         rows.appendChild(row);
       });

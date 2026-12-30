@@ -312,7 +312,9 @@ footer { max-width: 1120px; margin: 0 auto; padding-block: 0 30px; padding-left:
 .row .room { font-weight: 700; }
 .row .note { display: block; font-size: .78rem; color: var(--muted); }
 /* a minyan's note and zman mark (מנין ותיקין, זמן תפילה, אחרון לחצות): the hallway screen's gold strip, as a small gold label */
-.row .note.tag, .tile .note.tag, .when .note.tag { display: inline-block; width: fit-content; max-width: 100%; margin-top: 3px; padding: 1px 7px; border-radius: 5px; background: linear-gradient(180deg, #f3e4b8, #e6cd8c); color: #3a2a12; font-weight: 700; opacity: 1; font-size: .74rem; }
+.tile .note.tag, .when .note.tag { display: inline-block; width: fit-content; max-width: 100%; margin-top: 3px; padding: 1px 7px; border-radius: 5px; background: linear-gradient(180deg, #f3e4b8, #e6cd8c); color: #3a2a12; font-weight: 700; opacity: 1; font-size: .74rem; }
+/* on the phone list (his pick, option 2): a gold line down the row's left side and the words in bold gold beside it on the left (he asked for them there); the row keeps its height */
+.row.tagged { grid-template-columns: auto 1fr auto auto; border-inline-end: 6px solid #d9b45a; } .row .note.tag { margin: 0; padding: 0; font-size: .92rem; line-height: 1.1; font-weight: 800; color: #9a6f12; white-space: nowrap; grid-column: 4; }
 /* on a tablet's tile grid the label is the hallway screen's gold strip down the tile's left side, so a labelled tile stays the size of the rest of its row */
 #app:not(.display) .grid > .tile { position: relative; }
 #app:not(.display) .grid > .tile .note.tag { position: absolute; left: 3px; top: 3px; bottom: 3px; width: 17px; max-width: none; margin: 0; padding: 0; display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; overflow: hidden; text-overflow: clip; border-radius: 0 5px 5px 0; box-shadow: inset 3px 0 4px -2px rgba(40, 24, 6, .45); font-size: 11px; font-weight: 800; line-height: 1; }
