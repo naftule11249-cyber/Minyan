@@ -578,7 +578,31 @@
     }
     return best;
   }
+  /* The zman marks of one tefilla's list, by index: the last minyan that reaches שמונה עשרה before סוף זמן תפילה, the last before חצות, and one set at מנחה גדולה */
+  function zmanMarksFor(t, list) {
+    var marks = {}, zz = zmanimFor(list[0].rd), am = amidahMinutes(), dayOf = Cal.dayInfo(list[0].rd, !!cfg.israel);
+    if (t.milestone && !dayOf.shabbos && !dayOf.yomtov) { /* "the last minyan to reach שמונה עשרה in time" is reckoned at the weekday pace: on Shabbos and Yom Tov davening runs longer, and the mark would mislead */
+      [['tefilla', S().lastTefilla], ['chatzos', S().lastChatzos]].forEach(function (pair) {
+        var lim = zz[pair[0]], best = null;
+        if (lim == null || isNaN(lim)) return;
+        list.forEach(function (e) { if ((e.milestone != null ? e.milestone : e.start) + am <= lim) best = e; });
+        if (best) marks[list.indexOf(best)] = marks[list.indexOf(best)] ? marks[list.indexOf(best)] + ' · ' + pair[1] : pair[1];
+      });
+    }
+    /* A minyan the gabbai set at מנחה גדולה (the schedule line goes by that zman) says so on the same kind of tab, on any day:
+       it is the reason the minyan is when it is. */
+    list.forEach(function (e, i) { if (e.zman === 'minchag' && Math.abs(e.zoff || 0) <= 15) marks[i] = marks[i] ? marks[i] + ' · ' + zmanName('minchag') : zmanName('minchag'); });
+    return marks;
+  }
+  /* what a minyan's gold strip says: its own note (מנין ותיקין) and its zman mark, for the tiles and for the מנין הבא panel */
+  function entryTag(e, sched) {
+    if (!e || !sched || e.gold) return '';
+    var list = (sched.all || []).filter(function (x) { return x.tefilla === e.tefilla; }), m = list.length ? zmanMarksFor(e.tefilla, list) : {};
+    return [e.note || '', m[list.indexOf(e)] || ''].filter(Boolean).join(' · ');
+  }
   function nextPanelFromTemplate(next, e, up, now, after) {
+    var tag = entryTag(e, up && up.sched); /* the same gold strip as the minyan's tile, down the panel's side */
+    next.classList.toggle('tagged', !!tag); if (tag) next.setAttribute('data-note', tag); else next.removeAttribute('data-note');
     var tpl = (cfg.nextTemplate == null || cfg.nextTemplate === '' ? NEXT_TEMPLATE : String(cfg.nextTemplate)), bigMs = bigIsMilestone(e.tefilla);
     var vals = {
       tefilla: e.tefilla.name,
@@ -587,7 +611,7 @@
       milestone: e.tefilla.milestone && !bigMs ? e.tefilla.milestone + ' ' + fmtTime(e.milestone) : (bigMs ? startLabel(e.tefilla) + ' ' + fmtTime(e.start) : ''),
       countdown: '',
       day: up.daysAhead > 0 ? (up.daysAhead === 1 ? S().tomorrow + ', ' : '') + S().days[up.sched.info.dow] + ' ' + Cal.formatHeb(up.sched.info.heb) : '',
-      note: e.note || ''
+      note: tag ? '' : (e.note || '') /* the strip carries it */
     };
     tpl.split('\n').forEach(function (line) {
       var txt = line.replace(/\{(\w+)\}/g, function (m, k) { return vals.hasOwnProperty(k) ? vals[k] : m; }).trim();
@@ -627,19 +651,7 @@
         /* a run shows its next minyan as a tile (its last one once the run is over) and the whole run as a line */
         if (!feature[e.series.id] || (feature[e.series.id].ms <= now && e.ms > now)) feature[e.series.id] = e;
       });
-      /* the last minyan that still says שמונה עשרה before סוף זמן תפילה, and the last before חצות */
-      var marks = {}, zz = zmanimFor(list[0].rd), am = amidahMinutes(), dayOf = Cal.dayInfo(list[0].rd, !!cfg.israel);
-      if (t.milestone && !dayOf.shabbos && !dayOf.yomtov) { /* "the last minyan to reach שמונה עשרה in time" is reckoned at the weekday pace: on Shabbos and Yom Tov davening runs longer, and the mark would mislead */
-        [['tefilla', S().lastTefilla], ['chatzos', S().lastChatzos]].forEach(function (pair) {
-          var lim = zz[pair[0]], best = null;
-          if (lim == null || isNaN(lim)) return;
-          list.forEach(function (e) { if ((e.milestone != null ? e.milestone : e.start) + am <= lim) best = e; });
-          if (best) marks[list.indexOf(best)] = marks[list.indexOf(best)] ? marks[list.indexOf(best)] + ' · ' + pair[1] : pair[1];
-        });
-      }
-      /* A minyan the gabbai set at מנחה גדולה (the schedule line goes by that zman) says so on the same kind of tab, on any day:
-         it is the reason the minyan is when it is. */
-      list.forEach(function (e, i) { if (e.zman === 'minchag' && Math.abs(e.zoff || 0) <= 15) marks[i] = marks[i] ? marks[i] + ' · ' + zmanName('minchag') : zmanName('minchag'); });
+      var marks = zmanMarksFor(t, list);
       var nodes = [], grid = el('div', { class: 'grid' }), late = el('div', { class: 'grid after-runs' }), opened = {}, runs = [], tiles = [];
       list.forEach(function (e) {
         var s0 = st(e), sid = e.series && e.series.id, keep = s0.indexOf('next') === 0 || s0.indexOf('prev') === 0; /* the next one and the one before it always get a tile of their own */
@@ -881,6 +893,13 @@
       var need = cx.measureText(t.getAttribute('data-note') || '').width * 1.04 + .5 * rem, room = tb.height - .44 * rem;
       if (need > room) t.style.setProperty('--stripk', (room / need).toFixed(3));
       if (gap - 5 - .22 * rem < 1.05 * rem) t.style.paddingLeft = (parseFloat(getComputedStyle(t).paddingLeft) + 2 * (1.27 * rem + 5 - gap)).toFixed(1) + 'px'; /* a very narrow tile: its lettering moves over just enough to clear the strip */
+    });
+    /* the מנין הבא panel's strip: a long note (two of them together) is set smaller rather than cut off */
+    Array.prototype.forEach.call(document.querySelectorAll('section.next.tagged'), function (t) {
+      t.style.removeProperty('--stripk'); var rem = parseFloat(getComputedStyle(html).fontSize) || 16, cx = (fitLobby.cv || (fitLobby.cv = document.createElement('canvas'))).getContext('2d');
+      cx.font = '800 ' + (2.75 * rem).toFixed(1) + 'px ' + getComputedStyle(t).fontFamily;
+      var need = cx.measureText(t.getAttribute('data-note') || '').width * 1.04 + 1.2 * rem, room = t.getBoundingClientRect().height - .9 * rem;
+      if (need > room) t.style.setProperty('--stripk', (room / need).toFixed(3));
     });
     /* the day's line keeps to one line: a long name is set a little smaller rather than broken in two */
     Array.prototype.forEach.call(main.querySelectorAll('.wline .wl-txt'), function (t) { var f = 1, k; t.style.fontSize = ''; for (k = 0; k < 10 && t.scrollWidth > t.clientWidth + 1; k++) { f *= 0.95; t.style.fontSize = (1.7 * f).toFixed(3) + 'rem'; } });
