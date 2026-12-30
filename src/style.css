@@ -116,6 +116,7 @@ main { max-width: 1120px; margin: 0 auto; padding-block: 20px 40px; padding-left
 .row.gold .note { font-size: .9rem; font-weight: 700; color: #8a6920; }
 .tile.past { opacity: .42; filter: saturate(.4); }
 .tile.next { background: linear-gradient(180deg, var(--next), var(--next-2)); box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px var(--next); }
+.tile.next { border: 0; box-shadow: inset 0 0 0 2px var(--line), 0 0 0 3px var(--panel), 0 0 0 5px var(--next); } /* the .next panel's 2px border made the next tile, and its whole row, 4px taller than the others: drawn inside instead */
 .tile.event { background: linear-gradient(180deg, var(--band-2), var(--band)); }
 .tile.next::after { content: var(--badge-next, "הבא"); position: absolute; top: -9px; inset-inline-start: 8px; background: var(--next-2); color: #fff; font-size: .68rem; padding: 1px 7px; border-radius: 999px; border: 1px solid rgba(255,255,255,.4); }
 .tile.now::after { content: var(--badge-now, "עכשיו"); position: absolute; top: -9px; inset-inline-start: 8px; background: var(--now); color: #fff; font-size: .68rem; padding: 1px 7px; border-radius: 999px; }
@@ -312,11 +313,17 @@ footer { max-width: 1120px; margin: 0 auto; padding-block: 0 30px; padding-left:
 .row .note { display: block; font-size: .78rem; color: var(--muted); }
 /* a minyan's note and zman mark (מנין ותיקין, זמן תפילה, אחרון לחצות): the hallway screen's gold strip, as a small gold label */
 .row .note.tag, .tile .note.tag, .when .note.tag { display: inline-block; width: fit-content; max-width: 100%; margin-top: 3px; padding: 1px 7px; border-radius: 5px; background: linear-gradient(180deg, #f3e4b8, #e6cd8c); color: #3a2a12; font-weight: 700; opacity: 1; font-size: .74rem; }
+/* on a tablet's tile grid the label is the hallway screen's gold strip down the tile's left side, so a labelled tile stays the size of the rest of its row */
+#app:not(.display) .grid > .tile { position: relative; }
+#app:not(.display) .grid > .tile .note.tag { position: absolute; left: 3px; top: 3px; bottom: 3px; width: 17px; max-width: none; margin: 0; padding: 0; display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; overflow: hidden; text-overflow: clip; border-radius: 0 5px 5px 0; box-shadow: inset 3px 0 4px -2px rgba(40, 24, 6, .45); font-size: 11px; font-weight: 800; line-height: 1; }
+.when .note.tag { font-size: .85rem; padding: 2px 9px; }
 .row.past { opacity: .45; }
 .row.now { background: color-mix(in srgb, var(--now) 12%, var(--panel)); }
 .row.next { background: color-mix(in srgb, var(--next) 14%, var(--panel)); border-inline-start: 4px solid var(--next); }
 .row .badge { font-size: .72rem; padding: 2px 8px; border-radius: 999px; color: #fff; background: var(--next-2); white-space: nowrap; }
 .row .badge.now { background: var(--now); }
+/* the next row and its badge carry the class .next too, and took the מנין הבא panel's border and margins: the row stood 12px taller than the rest */
+.row.next { border-top: 0; } .row.next .time, .row.next .ms { margin-top: 0; } .row .badge.next { border: 0; }
 .row.tap { cursor: pointer; }
 .foldbtn { margin: 8px 12px; }
 /* the three minyanim after the next one */
