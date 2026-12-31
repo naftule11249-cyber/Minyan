@@ -182,6 +182,22 @@
    "logo": "",
    "from": "2026-11-22",
    "to": "2026-11-22"
+  },
+  {
+   "id": "dnermyatxshj",
+   "no": 8,
+   "kind": "day",
+   "title": "פרנס היום",
+   "titleOwn": "",
+   "lead": "",
+   "name": "מו״ה יואל יעקב צבי עקשטיין הי״ו",
+   "body": "לזכות משה דוד אהרן בן חנה רעכל",
+   "size": "",
+   "sizeOwn": "",
+   "logo": "",
+   "from": "2026-12-31",
+   "to": "2026-12-31",
+   "yearly": true
   }
  ],
  "overrides": [
@@ -242,7 +258,7 @@
  ],
  "smsNumber": "+1 929 828 7677",
  "remoteConfigUrl": "",
- "savedAt": 1798585959588,
+ "savedAt": 1798677426839,
  "siteUrl": "https://minyan.cascadeshul.org/",
  "logo": "",
  "wallLogo": "logo-name.png",
