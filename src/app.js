@@ -98,7 +98,7 @@
       if (k === 'candles' && info.candles !== 'day') return;
       if (zmanHidden(k)) return;
       var v = z[k]; if (v == null || isNaN(v)) return;
-      var ms = Cal.epochFromWall(rd, Math.round(v), tz);
+      var ms = zMs(rd, k, v, tz);
       if (ms > now && (!best || ms < best.ms)) best = { key: k, min: v, ms: ms };
     });
     return best;
@@ -110,7 +110,7 @@
       if (k === 'candles' && info.candles !== 'day') return;
       if (zmanHidden(k)) return;
       var v = z[k]; if (v == null || isNaN(v)) return;
-      var ms = Cal.epochFromWall(rd, Math.round(v), tz);
+      var ms = zMs(rd, k, v, tz);
       if (ms > afterMs) out.push({ key: k, min: v, ms: ms });
     });
     out.sort(function (a, b) { return a.ms - b.ms; });
@@ -138,6 +138,8 @@
   function fmtTime(min) { return engine.fmtTime(min); }
   /* a zman as the lists show it: צאת הכוכבים to the second, as the gabbai asked; the rest to the minute */
   function zTime(k, v) { if (k !== 'tzeis' || isNaN(v)) return fmtTime(v); var sec = Math.round(v * 60); return fmtTime(Math.floor(sec / 60)) + ':' + pad2(sec % 60); }
+  /* the moment a zman counts to: צאת הכוכבים to the very second it shows (5:49:27), so its countdown matches; the rest to the minute */
+  function zMs(d, k, v, tz) { if (k !== 'tzeis') return Cal.epochFromWall(d, Math.round(v), tz); var sec = Math.round(v * 60); return Cal.epochFromWall(d, Math.floor(sec / 60), tz) + (sec % 60) * 1000; }
   function fmtCountdown(ms) { return engine.fmtCountdown(ms); }
   /* the board's labels in Hebrew or Yiddish: General -> Board labels sets the default (the lobby screen and door displays always use it); each phone may pick its own */
   var STR = {
@@ -340,7 +342,7 @@
     colA.appendChild(next);
     if (nz) {
       ui.zcountMs = nz.ms; ui.zcount = el('div', { class: 'count num', text: fmtCountdown(nz.ms - now) });
-      var zb = el('section', { class: 'next zman' + (nz.ms - now < 30 * 60000 ? ' urgent' : ''), /* 'urgent', not 'soon': .soon is the next-three strip's box */ 'aria-live': 'polite' }, [el('h2', { text: S().nextZman }), el('div', { class: 'what', text: zmanName(nz.key) }), el('div', { class: 'time num', text: fmtTime(nz.min) }), ui.zcount,
+      var zb = el('section', { class: 'next zman' + (nz.ms - now < 30 * 60000 ? ' urgent' : ''), /* 'urgent', not 'soon': .soon is the next-three strip's box */ 'aria-live': 'polite' }, [el('h2', { text: S().nextZman }), el('div', { class: 'what', text: zmanName(nz.key) }), el('div', { class: 'time num', text: zTime(nz.key, nz.min) }), ui.zcount,
         el('button', { type: 'button', class: 'gear', 'aria-label': 'Choose the countdown zmanim', title: 'Choose zmanim', text: '⚙', onclick: function (ev) { ev.stopPropagation(); openCountdownChooser(); } })]);
       if (canTap) makeTappable(zb, { zman: nz.key, rd: rd, min: nz.min }); /* tap the zman to be reminded before it */
       colA.appendChild(zb);
@@ -790,7 +792,7 @@
         if (k === 'candles' && dInfo.candles !== 'day') return;
         if (zmanHidden(k)) return;
         var v = dz[k]; if (v == null || isNaN(v)) return;
-        var ms = Cal.epochFromWall(d, Math.round(v), tz);
+        var ms = zMs(d, k, v, tz);
         if (ms <= now && (!best || ms > best.ms)) best = { key: k, min: v, ms: ms, past: true };
       });
     }
@@ -805,7 +807,7 @@
         if (k === 'candles' && dInfo.candles !== 'day') return;
         if (zmanHidden(k)) return;
         var v = dz[k]; if (v == null || isNaN(v)) return;
-        var ms = Cal.epochFromWall(d, Math.round(v), tz);
+        var ms = zMs(d, k, v, tz);
         if (ms > now) out.push({ key: k, min: v, ms: ms, tomorrow: ahead });
       });
     }
