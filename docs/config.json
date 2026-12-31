@@ -191,7 +191,7 @@
    "titleOwn": "",
    "lead": "",
    "name": "מו״ה יואל יעקב צבי עקשטיין הי״ו",
-   "body": "לזכות משה דוד אהרן בן חנה רעכל שיחי׳",
+   "body": "לזכות משה דוד אהרן בן חנה רעכל",
    "size": "",
    "sizeOwn": "",
    "logo": "",
@@ -213,8 +213,8 @@
    "logo": "",
    "from": "2027-01-13",
    "to": "2027-01-13",
-   "yearly": true,
-   "off": true
+   "off": true,
+   "yearly": true
   },
   {
    "id": "ddaymyaumzcp",
@@ -230,8 +230,8 @@
    "logo": "",
    "from": "2027-03-04",
    "to": "2027-03-04",
-   "yearly": true,
-   "off": true
+   "off": true,
+   "yearly": true
   },
   {
    "id": "ddaymyaumzcq",
@@ -247,8 +247,8 @@
    "logo": "",
    "from": "2027-04-23",
    "to": "2027-04-23",
-   "yearly": true,
-   "off": true
+   "off": true,
+   "yearly": true
   },
   {
    "id": "ddaymyaumzcr",
@@ -264,8 +264,8 @@
    "logo": "",
    "from": "2027-05-21",
    "to": "2027-05-21",
-   "yearly": true,
-   "off": true
+   "off": true,
+   "yearly": true
   },
   {
    "id": "ddaymyaumzcs",
@@ -281,8 +281,8 @@
    "logo": "",
    "from": "2027-06-01",
    "to": "2027-06-01",
-   "yearly": true,
-   "off": true
+   "off": true,
+   "yearly": true
   }
  ],
  "overrides": [
@@ -343,7 +343,7 @@
  ],
  "smsNumber": "+1 929 828 7677",
  "remoteConfigUrl": "",
- "savedAt": 1798696109416,
+ "savedAt": 1798696488191,
  "siteUrl": "https://minyan.cascadeshul.org/",
  "logo": "",
  "wallLogo": "logo-name.png",
@@ -2429,5 +2429,11 @@
     }
    ]
   }
- ]
+ ],
+ "infoLine": false,
+ "aspLine": true,
+ "klStart": 7,
+ "klEnd": "half",
+ "tachanunDays": "",
+ "tefillaNudge": 2
 }
