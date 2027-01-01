@@ -283,9 +283,12 @@
     var canTap = canSetReminders(), sw = ui.shabbosWin;
     /* Friday from 12:00 (or from חצות when that is later, so שחרית has left the screen): candle lighting, counting down, in place of the next minyan */
     var friFrom = sw ? Math.max(sw.chatzosMs, Cal.epochFromWall(sw.fri, 12 * 60, loc().tz)) : 0;
-    if (sw && now >= friFrom && now < sw.candlesMs) {
+    /* the hallway screen on Friday once the last שחרית is over: no countdown to Mincha, the candle-lighting one at once (it stays in the
+       next-minyan place until 12:00, when the Shabbos column takes it) */
+    var friEarly = !!(lobby && sw && rd === sw.fri && now < friFrom && up && isPmMinyan(up.entry.tefilla) && !(typeof heldLast !== 'undefined' && heldLast));
+    if (sw && ((now >= friFrom && now < sw.candlesMs) || friEarly)) {
       var p0 = Cal.parshaOfWeek(sw.sat, !!cfg.israel);
-      next = el('section', { class: 'next candles', 'aria-live': 'polite' }, [el('h2', { text: (S().today === 'Today' ? '' : 'זמן ') + zmanName('candles') }),
+      next = el('section', { class: 'next candles' + (friEarly ? ' early' : ''), 'aria-live': 'polite' }, [el('h2', { text: (S().today === 'Today' ? '' : 'זמן ') + zmanName('candles') }),
         el('div', { class: 'what', text: (S().today === 'Today' ? 'Erev Shabbos' : 'ערב שבת קודש') + (p0 ? (S().today === 'Today' ? ' ' : ' פרשת ') + p0 : '') }),
         el('div', { class: 'time num', text: fmtTime(sw.candlesMin) })]);
       ui.countdownMs = sw.candlesMs; ui.countdown = el('div', { class: 'count num', text: fmtCountdown(sw.candlesMs - now) }); next.appendChild(ui.countdown);
@@ -306,7 +309,7 @@
       else if (items.length) colR.appendChild(wallCard(items[0].title, items[0].nodes)); /* the first tefilla of the day keeps a frame to itself */
       /* Shabbos and Yom Tov have no מנין הבא panel: from candle lighting until nightfall at the end, the minyanim have the whole column */
       var dI = Cal.dayInfo(n.rd, !!cfg.israel), zN = zmanimFor(n.rd), holyNow = ((dI.shabbos || dI.yomtov) && !(dI.motzaei && n.min >= zN.tzeis)) || (dI.candles === 'day' && n.min >= zN.candles);
-      var candlesPanel = next.classList.contains('candles'); /* Friday afternoon: it goes under the Shabbos zmanim instead (below) */
+      var candlesPanel = next.classList.contains('candles') && !next.classList.contains('early'); /* Friday afternoon: it goes under the Shabbos zmanim instead (below) */
       if (cfg.nextPanel !== false && !holyNow && !candlesPanel) colR.appendChild(next); else if (!candlesPanel) ui.countdown = null; /* Hallway screen → "The next-minyan panel" can take it off; the minyanim then have the whole column */
       var dayBox = !ui.shabbosWin && activeDayBox(now);
       if (posterRest) colL.appendChild(posterBox());
